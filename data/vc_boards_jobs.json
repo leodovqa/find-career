@@ -1,0 +1,50 @@
+{
+  "skill": "vc-boards-radar",
+  "generatedAt": "2026-12-13T15:56:18.234489+00:00",
+  "count": 2,
+  "jobs": [
+    {
+      "id": "vc-7249386",
+      "company": "Remedio",
+      "title": "QA Automation Engineer",
+      "track": "QA Automation",
+      "level": "Mid / Senior",
+      "isLead": false,
+      "workModel": "On-site (Check Hybrid)",
+      "region": "Center",
+      "location": "Tel Aviv-Yafo, Israel",
+      "ats": "TLV Partners",
+      "url": "https://www.comeet.com/jobs/remedio/CA.000/qa-automation-engineer/ED.861",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=Remedio",
+      "tags": [],
+      "summary": "Discovered via TLV Partners (Other). Verify company & applicant count on LinkedIn.",
+      "updatedAt": "2026-04-15",
+      "skillSource": "vc-boards-radar"
+    },
+    {
+      "id": "vc-1532030",
+      "company": "Quantum Machines",
+      "title": "QA & Automation Team Lead",
+      "track": "QA Automation",
+      "level": "Lead",
+      "isLead": true,
+      "workModel": "On-site (Check Hybrid)",
+      "region": "Center",
+      "location": "Tel Aviv-Yafo, Israel",
+      "ats": "TLV Partners",
+      "url": "https://qm.teamme.link/jobs/82.D69",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=Quantum%20Machines",
+      "tags": [
+        "Quality Assurance",
+        "Automation",
+        "Team Leadership",
+        "Research And Development",
+        "Control Systems",
+        "Quantum Computing"
+      ],
+      "summary": "Discovered via TLV Partners (Series C). Verify company & applicant count on LinkedIn.",
+      "updatedAt": "2026-09-04",
+      "skillSource": "vc-boards-radar"
+    }
+  ]
+}

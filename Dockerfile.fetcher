@@ -5,4 +5,4 @@ WORKDIR /app
 COPY scripts ./scripts
 COPY .agents/skills ./.agents/skills
 
-CMD ["sh", "-c", "python .agents/skills/israel-hybrid-qa-search/scripts/fetch_israel_hybrid_qa.py && python .agents/skills/worldwide-remote-qa-search/scripts/fetch_remote_worldwide_qa.py && python scripts/build_jobs_data.py"]
+CMD ["python", "scripts/sync_and_alert.py"]

@@ -1,10 +1,10 @@
 {
   "skill": "israel-hybrid-qa-search",
-  "generatedAt": "2026-12-13T10:14:38.521878+00:00",
+  "generatedAt": "2026-12-13T15:55:42.836498+00:00",
   "count": 17,
   "jobs": [
     {
-      "id": "il-9422995",
+      "id": "il-2075847",
       "company": "Bagira Systems",
       "title": "QA Specialist",
       "track": "QA & Systems",
@@ -15,13 +15,14 @@
       "location": "Modiin, Israel",
       "ats": "Comeet",
       "url": "https://www.comeet.com/jobs/bagirasystems/47.006/qa-specialist/02.B21",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=Bagira%20Systems",
       "tags": [],
       "summary": "",
       "updatedAt": "2026-12-12",
       "skillSource": "israel-hybrid-qa-search"
     },
     {
-      "id": "il-7205381",
+      "id": "il-7925931",
       "company": "Canopy Care",
       "title": "QA & Automation Engineer",
       "track": "QA Automation",
@@ -32,6 +33,7 @@
       "location": "Tel Aviv, Israel ",
       "ats": "Greenhouse",
       "url": "https://job-boards.greenhouse.io/canopycare/jobs/5285235008",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=Canopy%20Care",
       "tags": [
         "AI"
       ],
@@ -40,7 +42,7 @@
       "skillSource": "israel-hybrid-qa-search"
     },
     {
-      "id": "il-3812333",
+      "id": "il-4329520",
       "company": "Cato Networks",
       "title": "Automation Engineer - Networking",
       "track": "QA Automation",
@@ -51,6 +53,7 @@
       "location": "Tel Aviv District, Israel",
       "ats": "Greenhouse",
       "url": "https://www.catonetworks.com/careers/careers-post/5041073101?gh_jid=5041073101",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=Cato%20Networks",
       "tags": [
         "Java",
         "AI",
@@ -61,7 +64,7 @@
       "skillSource": "israel-hybrid-qa-search"
     },
     {
-      "id": "il-2235441",
+      "id": "il-125960",
       "company": "Cato Networks",
       "title": "Network Automation Engineer",
       "track": "QA Automation",
@@ -72,6 +75,7 @@
       "location": "Tel Aviv District, Israel",
       "ats": "Greenhouse",
       "url": "https://www.catonetworks.com/careers/careers-post/4363008101?gh_jid=4363008101",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=Cato%20Networks",
       "tags": [
         "Linux",
         "AI",
@@ -82,7 +86,7 @@
       "skillSource": "israel-hybrid-qa-search"
     },
     {
-      "id": "il-9366583",
+      "id": "il-9684770",
       "company": "CodeValue",
       "title": "QA Engineer",
       "track": "QA & Systems",
@@ -93,13 +97,14 @@
       "location": "Herzliya, Israel",
       "ats": "Comeet",
       "url": "https://www.comeet.com/jobs/codevalue/81.009/qa-engineer/0D.30D",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=CodeValue",
       "tags": [],
       "summary": "",
       "updatedAt": "2026-12-08",
       "skillSource": "israel-hybrid-qa-search"
     },
     {
-      "id": "il-7299867",
+      "id": "il-2652786",
       "company": "CodeValue",
       "title": "System QA Engineer",
       "track": "QA & Systems",
@@ -110,13 +115,14 @@
       "location": "Yokneam Ilit, Israel",
       "ats": "Comeet",
       "url": "https://www.comeet.com/jobs/codevalue/81.009/system-qa-engineer/3A.96B",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=CodeValue",
       "tags": [],
       "summary": "",
       "updatedAt": "2026-11-23",
       "skillSource": "israel-hybrid-qa-search"
     },
     {
-      "id": "il-5807995",
+      "id": "il-9481305",
       "company": "CommIT",
       "title": "ASIC Test Engineer (ATE)",
       "track": "QA & Systems",
@@ -127,13 +133,14 @@
       "location": "Tel Aviv-Yafo, Israel",
       "ats": "Comeet",
       "url": "https://www.comeet.com/jobs/comm-it/76.008/asic-test-engineer-ate/B3.571",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=CommIT",
       "tags": [],
       "summary": "",
       "updatedAt": "2026-12-01",
       "skillSource": "israel-hybrid-qa-search"
     },
     {
-      "id": "il-4245908",
+      "id": "il-9628253",
       "company": "CommIT",
       "title": "Senior Automation Engineer",
       "track": "QA Automation",
@@ -144,13 +151,14 @@
       "location": "Petah Tikva, Israel",
       "ats": "Comeet",
       "url": "https://www.comeet.com/jobs/comm-it/76.008/senior-automation-engineer/73.D60",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=CommIT",
       "tags": [],
       "summary": "",
       "updatedAt": "2026-09-07",
       "skillSource": "israel-hybrid-qa-search"
     },
     {
-      "id": "il-205028",
+      "id": "il-5674348",
       "company": "CTERA",
       "title": "QA Automation Engineer",
       "track": "QA Automation",
@@ -161,13 +169,14 @@
       "location": "Petah Tikva, Israel",
       "ats": "Comeet",
       "url": "https://www.comeet.com/jobs/ctera/A0.003/qa-automation-engineer/6A.372",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=CTERA",
       "tags": [],
       "summary": "",
       "updatedAt": "2026-10-12",
       "skillSource": "israel-hybrid-qa-search"
     },
     {
-      "id": "il-3297142",
+      "id": "il-1431664",
       "company": "Finubit",
       "title": "QA Engineer",
       "track": "QA & Systems",
@@ -178,13 +187,14 @@
       "location": "Tel Aviv-Yafo, Israel",
       "ats": "Comeet",
       "url": "https://www.comeet.com/jobs/finubit/A9.002/qa-engineer/4E.173",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=Finubit",
       "tags": [],
       "summary": "",
       "updatedAt": "2026-11-23",
       "skillSource": "israel-hybrid-qa-search"
     },
     {
-      "id": "il-9276168",
+      "id": "il-1178709",
       "company": "JFrog",
       "title": "Senior Automation Engineer",
       "track": "QA Automation",
@@ -195,6 +205,7 @@
       "location": "Tel Aviv/ Netanya, Israel",
       "ats": "Greenhouse",
       "url": "https://join.jfrog.com/job/?job=8392807&gh_jid=8392807",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=JFrog",
       "tags": [
         "TypeScript",
         "Java",
@@ -208,24 +219,7 @@
       "skillSource": "israel-hybrid-qa-search"
     },
     {
-      "id": "il-5282794",
-      "company": "VAST Data",
-      "title": "QA Automation Engineer",
-      "track": "QA Automation",
-      "level": "Mid / Senior",
-      "isLead": false,
-      "workModel": "On-site (Check Hybrid)",
-      "region": "North",
-      "location": "Haifa, Israel",
-      "ats": "Comeet",
-      "url": "https://www.comeet.com/jobs/vastdata/43.001/qa-automation-engineer/A6.31F",
-      "tags": [],
-      "summary": "",
-      "updatedAt": "2026-11-22",
-      "skillSource": "israel-hybrid-qa-search"
-    },
-    {
-      "id": "il-9851170",
+      "id": "il-8987763",
       "company": "VAST Data",
       "title": "QA Automation Engineer",
       "track": "QA Automation",
@@ -236,30 +230,32 @@
       "location": "Tel Aviv-Yafo, Israel",
       "ats": "Comeet",
       "url": "https://www.comeet.com/jobs/vastdata/43.001/qa-automation-engineer/96.619",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=VAST%20Data",
       "tags": [],
       "summary": "",
       "updatedAt": "2026-12-08",
       "skillSource": "israel-hybrid-qa-search"
     },
     {
-      "id": "il-2063111",
+      "id": "il-1988075",
       "company": "VAST Data",
-      "title": "QA Performance Engineer",
-      "track": "QA & Systems",
+      "title": "QA Automation Engineer",
+      "track": "QA Automation",
       "level": "Mid / Senior",
       "isLead": false,
       "workModel": "On-site (Check Hybrid)",
       "region": "North",
       "location": "Haifa, Israel",
       "ats": "Comeet",
-      "url": "https://www.comeet.com/jobs/vastdata/43.001/qa-performance-engineer/99.A1F-17.10C",
+      "url": "https://www.comeet.com/jobs/vastdata/43.001/qa-automation-engineer/A6.31F",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=VAST%20Data",
       "tags": [],
       "summary": "",
       "updatedAt": "2026-11-22",
       "skillSource": "israel-hybrid-qa-search"
     },
     {
-      "id": "il-9264384",
+      "id": "il-1635315",
       "company": "VAST Data",
       "title": "QA Performance Engineer",
       "track": "QA & Systems",
@@ -270,13 +266,32 @@
       "location": "Tel Aviv-Yafo, Israel",
       "ats": "Comeet",
       "url": "https://www.comeet.com/jobs/vastdata/43.001/qa-performance-engineer/99.A1F",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=VAST%20Data",
       "tags": [],
       "summary": "",
       "updatedAt": "2026-11-22",
       "skillSource": "israel-hybrid-qa-search"
     },
     {
-      "id": "il-5766440",
+      "id": "il-3442536",
+      "company": "VAST Data",
+      "title": "QA Performance Engineer",
+      "track": "QA & Systems",
+      "level": "Mid / Senior",
+      "isLead": false,
+      "workModel": "On-site (Check Hybrid)",
+      "region": "North",
+      "location": "Haifa, Israel",
+      "ats": "Comeet",
+      "url": "https://www.comeet.com/jobs/vastdata/43.001/qa-performance-engineer/99.A1F-17.10C",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=VAST%20Data",
+      "tags": [],
+      "summary": "",
+      "updatedAt": "2026-11-22",
+      "skillSource": "israel-hybrid-qa-search"
+    },
+    {
+      "id": "il-4537882",
       "company": "VAST Data",
       "title": "Senior Software Engineer in Test – AI & Quality Infrastructure",
       "track": "AI QA & Eval",
@@ -287,6 +302,7 @@
       "location": "Tel Aviv-Yafo, Israel",
       "ats": "Comeet",
       "url": "https://www.comeet.com/jobs/vastdata/43.001/senior-software-engineer-in-test--ai--quality-infrastructure/C7.37B",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=VAST%20Data",
       "tags": [
         "AI"
       ],
@@ -295,7 +311,7 @@
       "skillSource": "israel-hybrid-qa-search"
     },
     {
-      "id": "il-8982460",
+      "id": "il-6744118",
       "company": "VAST Data",
       "title": "QA Automation Team Lead",
       "track": "QA Automation",
@@ -306,6 +322,7 @@
       "location": "Tel Aviv-Yafo, Israel",
       "ats": "Comeet",
       "url": "https://www.comeet.com/jobs/vastdata/43.001/qa-automation-team-lead/B5.F24",
+      "linkedinVerifyUrl": "https://www.linkedin.com/search/results/companies/?keywords=VAST%20Data",
       "tags": [],
       "summary": "",
       "updatedAt": "2026-11-26",

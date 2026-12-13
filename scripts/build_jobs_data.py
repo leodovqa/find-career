@@ -20,10 +20,11 @@ def load_jobs(path: Path) -> list[dict]:
 def main() -> None:
     il_jobs = load_jobs(DATA_DIR / "israel_hybrid_jobs.json")
     rem_jobs = load_jobs(DATA_DIR / "remote_worldwide_jobs.json")
+    vc_jobs = load_jobs(DATA_DIR / "vc_boards_jobs.json")
 
     merged: list[dict] = []
     seen_urls: set[str] = set()
-    for job in il_jobs + rem_jobs:
+    for job in il_jobs + rem_jobs + vc_jobs:
         url = job.get("url", "")
         if not url or url in seen_urls:
             continue
