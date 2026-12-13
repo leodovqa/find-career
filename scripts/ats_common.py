@@ -6,8 +6,11 @@ import html
 import json
 import re
 import urllib.error
+import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone
 from typing import Any
 
 USER_AGENT = (
@@ -27,6 +30,13 @@ QA_TITLE_INCLUDE = re.compile(
     r"system\s*qa|system\s*tester|verification\s*engineer|release\s*qa"
     r")\b",
     re.I,
+)
+
+# Hebrew QA / Automation / Leadership titles (for Israeli local boards & LinkedIn)
+QA_TITLE_INCLUDE_HE = re.compile(
+    r"(בודק\s*תוכנה|בודקת\s*תוכנה|בדיקות\s*תוכנה|מהנדס\s*בדיקות|מהנדסת\s*בדיקות|"
+    r"מפתח\s*אוטומציה|מפתחת\s*אוטומציה|איש\s*אוטומציה|אנשי\s*אוטומציה|"
+    r"ראש\s*צוות\s*בדיקות|ראש\s*צוות\s*qa|מנהל\s*qa|מנהלת\s*qa|ניהול\s*איכות)"
 )
 
 QA_TITLE_EXCLUDE = re.compile(
@@ -151,12 +161,18 @@ def strip_html(raw: str) -> str:
 
 
 def matches_qa_role(title: str) -> bool:
-    """Return True if job title belongs to QA / Automation / AI QA / QA Infra."""
+    """Return True if job title belongs to QA / Automation / AI QA / QA Infra (EN or HE)."""
     if not title:
         return False
     if QA_TITLE_EXCLUDE.search(title):
         return False
-    return bool(QA_TITLE_INCLUDE.search(title))
+    return bool(QA_TITLE_INCLUDE.search(title) or QA_TITLE_INCLUDE_HE.search(title))
+
+
+def linkedin_company_search_url(company: str) -> str:
+    """Return a 1-click LinkedIn company verification search URL."""
+    q = urllib.parse.quote((company or "").strip())
+    return f"https://www.linkedin.com/search/results/companies/?keywords={q}"
 
 
 def is_junior_role(title: str, description: str = "") -> bool:
@@ -279,6 +295,10 @@ def fetch_lever(company_name: str, slug: str) -> list[dict[str, Any]]:
         cats = j.get("categories") or {}
         loc = cats.get("location") or ", ".join(cats.get("allLocations") or [])
         wt = (j.get("workplaceType") or "").lower()
+        created_ms = j.get("createdAt")
+        updated_at = ""
+        if isinstance(created_ms, (int, float)) and created_ms > 0:
+            updated_at = datetime.fromtimestamp(created_ms / 1000.0, tz=timezone.utc).strftime("%Y-%m-%d")
         out.append({
             "company": company_name,
             "title": (j.get("text") or "").strip(),
@@ -287,7 +307,7 @@ def fetch_lever(company_name: str, slug: str) -> list[dict[str, Any]]:
             "url": j.get("hostedUrl") or j.get("applyUrl") or "",
             "description": j.get("descriptionPlain") or strip_html(j.get("description", "")),
             "ats": "Lever",
-            "updatedAt": "",
+            "updatedAt": updated_at,
         })
     return out
 
@@ -368,6 +388,145 @@ def fetch_comeet(company_name: str, slug: str, uid: str) -> list[dict[str, Any]]
             "description": desc,
             "ats": "Comeet",
             "updatedAt": (p.get("time_updated") or "")[:10],
+        })
+    return out
+
+
+def fetch_workable(company_name: str, slug: str) -> list[dict[str, Any]]:
+    """Fetch open positions from Workable public v3 jobs API (fallback to v1 widget)."""
+    v3_url = f"https://apply.workable.com/api/v3/accounts/{slug}/jobs"
+    payload = json.dumps({"query": "", "location": [], "department": [], "worktype": [], "remote": []}).encode("utf-8")
+    req = urllib.request.Request(
+        v3_url,
+        data=payload,
+        headers={"User-Agent": USER_AGENT, "Content-Type": "application/json", "Accept": "application/json"},
+        method="POST",
+    )
+    results: list[dict[str, Any]] = []
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            if resp.status < 400:
+                data = json.loads(resp.read().decode("utf-8", errors="ignore"))
+                results = data.get("results") or []
+    except Exception:
+        results = []
+
+    if not results:
+        w_data = http_get_json(f"https://apply.workable.com/api/v1/widget/accounts/{slug}")
+        if isinstance(w_data, dict):
+            results = w_data.get("jobs") or []
+
+    out: list[dict[str, Any]] = []
+    for j in results:
+        loc_obj = j.get("location") or {}
+        if isinstance(loc_obj, dict):
+            parts = [loc_obj.get("city"), loc_obj.get("country")]
+            loc = ", ".join(p for p in parts if p) or j.get("country") or ""
+        else:
+            loc = str(j.get("city") or "") + (", " + str(j.get("country")) if j.get("country") else "")
+        is_remote = bool(j.get("remote") or j.get("telecommuting") or "remote" in loc.lower())
+        wt = "remote" if is_remote else ("hybrid" if (j.get("workplace") == "hybrid" or "hybrid" in loc.lower()) else "onsite")
+        shortcode = j.get("shortcode") or ""
+        url = j.get("url") or (f"https://apply.workable.com/{slug}/j/{shortcode}/" if shortcode else "")
+        out.append({
+            "company": company_name,
+            "title": (j.get("title") or "").strip(),
+            "location": loc,
+            "workplaceType": wt,
+            "url": url,
+            "description": strip_html(j.get("description") or ""),
+            "ats": "Workable",
+            "updatedAt": (j.get("published") or j.get("published_on") or "")[:10],
+        })
+    return out
+
+
+def fetch_teamtailor(company_name: str, slug_or_url: str) -> list[dict[str, Any]]:
+    """Fetch open positions from Teamtailor public /jobs.rss feed."""
+    base = slug_or_url.rstrip("/") if slug_or_url.startswith("http") else f"https://{slug_or_url}.teamtailor.com"
+    xml_text = http_get_text(f"{base}/jobs.rss")
+    if not xml_text:
+        return []
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        return []
+
+    tt_ns = {"tt": "https://teamtailor.com/locations"}
+    out: list[dict[str, Any]] = []
+    for item in root.findall(".//item"):
+        title = (item.findtext("title") or "").strip()
+        link = (item.findtext("link") or "").strip()
+        desc = strip_html(item.findtext("description") or "")
+        pub = (item.findtext("pubDate") or "").strip()
+        updated_at = ""
+        if pub:
+            try:
+                from email.utils import parsedate_to_datetime
+                updated_at = parsedate_to_datetime(pub).strftime("%Y-%m-%d")
+            except Exception:
+                updated_at = ""
+        locs: list[str] = []
+        for loc_el in item.findall(".//tt:location", tt_ns):
+            city = (loc_el.findtext("tt:city", default="", namespaces=tt_ns) or "").strip()
+            country = (loc_el.findtext("tt:country", default="", namespaces=tt_ns) or "").strip()
+            name = (loc_el.findtext("tt:name", default="", namespaces=tt_ns) or "").strip()
+            val = ", ".join(p for p in (city, country) if p) or name
+            if val:
+                locs.append(val)
+        loc = " | ".join(dict.fromkeys(locs))
+        remote_status = (item.findtext("remoteStatus") or "").lower()
+        is_remote = remote_status in {"fully", "hybrid"} or "remote" in loc.lower()
+        wt = "remote" if (remote_status == "fully" or "remote" in loc.lower()) else ("hybrid" if remote_status == "hybrid" else "onsite")
+        if is_remote and not loc:
+            loc = "Remote"
+        out.append({
+            "company": company_name,
+            "title": title,
+            "location": loc,
+            "workplaceType": wt,
+            "url": link,
+            "description": desc,
+            "ats": "Teamtailor",
+            "updatedAt": updated_at,
+        })
+    return out
+
+
+def fetch_bamboohr(company_name: str, slug: str) -> list[dict[str, Any]]:
+    """Fetch open positions from BambooHR public careers/list JSON endpoint."""
+    url = f"https://{slug}.bamboohr.com/careers/list"
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            raw = resp.read().decode("utf-8", errors="ignore")
+            if "json" not in ctype and not raw.lstrip().startswith("{"):
+                return []
+            data = json.loads(raw)
+    except Exception:
+        return []
+
+    out: list[dict[str, Any]] = []
+    for j in data.get("result") or []:
+        loc_obj = j.get("location") or {}
+        if isinstance(loc_obj, dict):
+            loc = ", ".join(p for p in (loc_obj.get("city"), loc_obj.get("state"), loc_obj.get("country")) if p)
+        else:
+            loc = str(loc_obj or "")
+        is_remote = bool(j.get("isRemote") or "remote" in loc.lower())
+        wt = "remote" if is_remote else "onsite"
+        jid = j.get("id")
+        job_url = f"https://{slug}.bamboohr.com/careers/{jid}" if jid else f"https://{slug}.bamboohr.com/careers"
+        out.append({
+            "company": company_name,
+            "title": (j.get("jobOpeningName") or "").strip(),
+            "location": loc,
+            "workplaceType": wt,
+            "url": job_url,
+            "description": strip_html(j.get("departmentLabel") or ""),
+            "ats": "BambooHR",
+            "updatedAt": "",
         })
     return out
 

@@ -508,6 +508,51 @@
       color: var(--muted);
     }
     .hidden { display: none !important; }
+
+    /* Workspace Tabs */
+    .workspace-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .workspace-tab {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .workspace-tab.active {
+      background: rgba(217, 119, 87, 0.16);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+    .textarea-box {
+      width: 100%;
+      min-height: 110px;
+      background: var(--code-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+    .checklist-ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 12.5px;
+      display: grid;
+      gap: 6px;
+    }
+    .checklist-ul strong { color: var(--text); }
   </style>
   <script src="http://imoh.localhost/shared/imoh-nav.js" defer></script>
 </head>
@@ -533,6 +578,14 @@
   </header>
 
   <main class="container">
+    <!-- Workspace Switcher -->
+    <nav class="workspace-tabs" aria-label="Workspaces">
+      <button type="button" class="workspace-tab active" data-ws="jobs" id="wsTabJobs">Verified Jobs</button>
+      <button type="button" class="workspace-tab" data-ws="funding" id="wsTabFunding">Funding Radar (Series A-C)</button>
+      <button type="button" class="workspace-tab" data-ws="radar" id="wsTabRadar">Search Radar &amp; Hygiene</button>
+    </nav>
+
+    <section id="wsJobs">
     <!-- KPIs -->
     <section class="kpi-grid">
       <div class="card">
@@ -590,6 +643,7 @@
         <div class="toggle-group">
           <button type="button" class="tab active" id="toggleLeadBtn">Hide Lead / Manager Roles</button>
           <button type="button" class="tab" id="toggleUnappliedBtn">Only Unapplied</button>
+          <button type="button" class="tab" id="toggleSavedBtn">Only Saved (0)</button>
           <button type="button" id="resetFiltersBtn">Reset Filters</button>
         </div>
         <div class="brand-sub" id="resultSummary">0 results</div>
@@ -621,58 +675,132 @@
     <div id="emptyState" class="card empty-state hidden">
       No verified jobs match your current filters. Try enabling Lead roles or resetting filters.
     </div>
+    </section>
 
-    <hr class="divider" />
+    <!-- Workspace 2: Funding Radar (Series A-C) -->
+    <section id="wsFunding" class="hidden">
+      <section class="card filters-card">
+        <div class="filters-row" style="grid-template-columns: 2fr 1fr 1fr;">
+          <div class="search-wrap">
+            <input type="search" id="fundingSearchInput" placeholder="Search startup, round, amount, CTech, Geektime, Globes..." />
+          </div>
+          <select id="fundingSourceSelect" class="imoh-select-trigger" aria-label="Filter funding source">
+            <option value="All">Source: All</option>
+            <option value="CTech">CTech</option>
+            <option value="Globes">Globes</option>
+            <option value="TechCrunch">TechCrunch</option>
+            <option value="Geektime">Geektime</option>
+          </select>
+          <select id="fundingRoundSelect" class="imoh-select-trigger" aria-label="Filter funding round">
+            <option value="All">Round: All</option>
+            <option value="Series A">Series A</option>
+            <option value="Series B">Series B</option>
+            <option value="Series C">Series C</option>
+            <option value="Series A-C / Growth">Series A-C / Growth</option>
+          </select>
+        </div>
+        <div class="filter-toggles">
+          <div class="brand-sub">Proactive lead gen: Israeli startups raising Series A-C in the past 90 days. Check if they have a Head of QA yet before they post.</div>
+          <div class="brand-sub" id="fundingSummary">0 signals</div>
+        </div>
+      </section>
+      <section id="fundingGrid" class="jobs-grid"></section>
+      <div id="fundingEmpty" class="card empty-state hidden">No funding signals match your filters. Run <code>python scripts/fetch_funding_radar.py</code> to refresh.</div>
+    </section>
 
-    <!-- Live Aggregators Hub -->
-    <section class="card">
-      <div class="kpi-label">Live ATS Aggregators Hub (Direct Real-Time Queries)</div>
-      <div class="brand-sub">Use these pre-scoped live queries alongside Skill 1 (Israel Hybrid) &amp; Skill 2 (Worldwide Remote) to discover fresh openings.</div>
-      <div class="hub-grid">
-        <div class="kv-row">
-          <div>
-            <strong>Comeet Israel</strong>
-            <div class="brand-sub">300+ Israeli startups (Tel Aviv / Haifa)</div>
+    <!-- Workspace 3: Search Radar & Hygiene -->
+    <section id="wsRadar" class="hidden">
+      <section class="card" style="margin-bottom: 16px;">
+        <div class="kpi-label">LinkedIn 48h Window, Weekly 30d Sweep &amp; Hiring Posts</div>
+        <div class="brand-sub">24h windows miss listings. Run 48h daily + 30d weekly, and check posts where roles appear first.</div>
+        <div class="hub-grid">
+          <div class="kv-row">
+            <div><strong>LinkedIn Israel QA (48h)</strong><div class="brand-sub">EN: QA / Automation / SDET / AI QA</div></div>
+            <a class="link-btn btn-primary" href="https://www.linkedin.com/jobs/search/?keywords=(%22QA%22%20OR%20%22SDET%22%20OR%20%22Test%20Automation%22%20OR%20%22AI%20QA%22)%20NOT%20Junior&location=Israel&f_TPR=r172800" target="_blank" rel="noopener noreferrer">48h ↗</a>
           </div>
-          <a class="link-btn" href="https://www.comeet.com/jobs" target="_blank" rel="noopener noreferrer">Open ↗</a>
-        </div>
-        <div class="kv-row">
-          <div>
-            <strong>Greenhouse Israel QA</strong>
-            <div class="brand-sub">Direct ATS boards in Center &amp; North</div>
+          <div class="kv-row">
+            <div><strong>LinkedIn Israel Hebrew (48h)</strong><div class="brand-sub">HE: בודק תוכנה / אוטומציה / ראש צוות QA</div></div>
+            <a class="link-btn btn-primary" href="https://www.linkedin.com/jobs/search/?keywords=(%22%D7%91%D7%95%D7%93%D7%A7%20%D7%AA%D7%95%D7%9B%D7%A0%D7%94%22%20OR%20%22%D7%9E%D7%94%D7%A0%D7%93%D7%A1%20%D7%91%D7%93%D7%99%D7%A7%D7%95%D7%AA%22%20OR%20%22%D7%90%D7%95%D7%98%D7%95%D7%9E%D7%A6%D7%99%D7%94%22%20OR%20%22%D7%A8%D7%90%D7%A9%20%D7%A6%D7%95%D7%95%D7%AA%20QA%22)&location=Israel&f_TPR=r172800" target="_blank" rel="noopener noreferrer">48h HE ↗</a>
           </div>
-          <a class="link-btn" href="https://www.google.com/search?q=site:job-boards.greenhouse.io+%22QA%22+%22Israel%22+-junior" target="_blank" rel="noopener noreferrer">Search ↗</a>
-        </div>
-        <div class="kv-row">
-          <div>
-            <strong>Lever Worldwide Remote</strong>
-            <div class="brand-sub">Remote QA / SDET / AI Eval (EMEA/Global)</div>
+          <div class="kv-row">
+            <div><strong>LinkedIn Weekly Sweep (30d)</strong><div class="brand-sub">Broad monthly sweep for missed roles</div></div>
+            <a class="link-btn" href="https://www.linkedin.com/jobs/search/?keywords=(%22QA%22%20OR%20%22SDET%22%20OR%20%22Head%20of%20QA%22%20OR%20%22Automation%22)%20NOT%20Junior&location=Israel&f_TPR=r2592000" target="_blank" rel="noopener noreferrer">30d ↗</a>
           </div>
-          <a class="link-btn" href="https://www.google.com/search?q=site:jobs.lever.co+(%22QA%22+OR+%22SDET%22+OR+%22Test+Infrastructure%22)+(%22Remote%22+OR+%22EMEA%22)+-junior" target="_blank" rel="noopener noreferrer">Search ↗</a>
-        </div>
-        <div class="kv-row">
-          <div>
-            <strong>Ashby AI &amp; Infra QA</strong>
-            <div class="brand-sub">Modern AI &amp; infra startups (Remote)</div>
+          <div class="kv-row">
+            <div><strong>LinkedIn Posts: Hiring Head of QA</strong><div class="brand-sub">Roles announced as posts before ATS</div></div>
+            <a class="link-btn" href="https://www.linkedin.com/search/results/content/?keywords=%22hiring%20Head%20of%20QA%22%20OR%20%22hiring%20QA%20Lead%22&datePosted=%22past-week%22" target="_blank" rel="noopener noreferrer">Posts ↗</a>
           </div>
-          <a class="link-btn" href="https://www.google.com/search?q=site:jobs.ashbyhq.com+(%22QA%22+OR+%22Quality%22+OR+%22Evaluation%22)+%22Remote%22+-junior" target="_blank" rel="noopener noreferrer">Search ↗</a>
+          <div class="kv-row">
+            <div><strong>LinkedIn Posts: Hebrew QA</strong><div class="brand-sub">"מחפשים QA" / "QA ראשון" (Past week)</div></div>
+            <a class="link-btn" href="https://www.linkedin.com/search/results/content/?keywords=%22%D7%9E%D7%97%D7%A4%D7%A9%D7%99%D7%9D%20QA%22%20OR%20%22QA%20%D7%A8%D7%90%D7%A9%D7%95%D7%9F%22&datePosted=%22past-week%22" target="_blank" rel="noopener noreferrer">Posts HE ↗</a>
+          </div>
+          <div class="kv-row">
+            <div><strong>Wellfound Remote QA</strong><div class="brand-sub">Startup remote-first QA &amp; SDET roles</div></div>
+            <a class="link-btn" href="https://wellfound.com/jobs?q=QA%20Automation&remote=true" target="_blank" rel="noopener noreferrer">Open ↗</a>
+          </div>
         </div>
-      </div>
+      </section>
+
+      <section class="card" style="margin-bottom: 16px;">
+        <div class="kpi-label">Israeli Local Boards, VC Boards &amp; ATS Direct Queries</div>
+        <div class="hub-grid">
+          <div class="kv-row"><div><strong>AllJobs</strong><div class="brand-sub">Israel QA &amp; Automation</div></div><a class="link-btn" href="https://www.alljobs.co.il/SearchResultsGuest.aspx?page=1&position=1456" target="_blank" rel="noopener noreferrer">Open ↗</a></div>
+          <div class="kv-row"><div><strong>Drushim (דרושים)</strong><div class="brand-sub">Israel QA / Automation</div></div><a class="link-btn" href="https://www.drushim.co.il/jobs/subcat/121/" target="_blank" rel="noopener noreferrer">Open ↗</a></div>
+          <div class="kv-row"><div><strong>JobMaster</strong><div class="brand-sub">Israel QA postings</div></div><a class="link-btn" href="https://www.jobmaster.co.il/jobs/?q=QA" target="_blank" rel="noopener noreferrer">Open ↗</a></div>
+          <div class="kv-row"><div><strong>Secret Tel Aviv Jobs</strong><div class="brand-sub">Tel Aviv tech ecosystem</div></div><a class="link-btn" href="https://jobs.secrettelaviv.com/?s=QA" target="_blank" rel="noopener noreferrer">Open ↗</a></div>
+          <div class="kv-row"><div><strong>TLV Partners Jobs</strong><div class="brand-sub">VC portfolio (also fetched in Jobs)</div></div><a class="link-btn" href="https://jobs.tlv.partners/jobs?q=QA" target="_blank" rel="noopener noreferrer">Open ↗</a></div>
+          <div class="kv-row"><div><strong>Insight Partners Jobs</strong><div class="brand-sub">VC portfolio (also fetched in Jobs)</div></div><a class="link-btn" href="https://jobs.insightpartners.com/jobs?q=QA" target="_blank" rel="noopener noreferrer">Open ↗</a></div>
+          <div class="kv-row"><div><strong>BuiltIn Israel</strong><div class="brand-sub">Israel tech hubs</div></div><a class="link-btn" href="https://builtin.com/jobs/israel?search=QA" target="_blank" rel="noopener noreferrer">Open ↗</a></div>
+          <div class="kv-row"><div><strong>Workable / Teamtailor / BambooHR</strong><div class="brand-sub">Direct ATS search</div></div><a class="link-btn" href="https://www.google.com/search?q=(site:apply.workable.com+OR+site:teamtailor.com+OR+site:bamboohr.com/careers)+%22QA%22+%22Israel%22+-junior" target="_blank" rel="noopener noreferrer">Search ↗</a></div>
+        </div>
+      </section>
+
+      <section class="card" style="margin-bottom: 16px;">
+        <div class="kpi-label">Weekly Email Job Alerts Extractor (Past 7 Days)</div>
+        <div class="brand-sub">Paste raw text from your weekly job alert emails to extract clean job links (filters out tracking/unsubscribe links).</div>
+        <div style="margin-top: 10px; display: grid; gap: 10px;">
+          <textarea id="emailAlertInput" class="textarea-box" placeholder="Paste email alert text or links here..."></textarea>
+          <div style="display: flex; gap: 8px; align-items: center;">
+            <button type="button" class="btn-primary" id="extractEmailLinksBtn">Extract Job Links</button>
+            <button type="button" id="clearEmailLinksBtn">Clear</button>
+            <span class="brand-sub" id="emailExtractCount"></span>
+          </div>
+          <div id="emailExtractedList" class="hub-grid"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="kpi-label">Daily Verification &amp; Hygiene Rules</div>
+        <ul class="checklist-ul">
+          <li><strong>48h Window + Weekly 30d Sweep:</strong> 24h LinkedIn filters miss jobs; use 48h daily and 30d weekly.</li>
+          <li><strong>Trust Only LinkedIn / Company ATS for Age &amp; Applicants:</strong> Aggregators often label 30-day-old roles with 450+ applicants as "New".</li>
+          <li><strong>Cross-Check Non-LinkedIn Jobs on LinkedIn:</strong> Use the <em>Verify on LinkedIn</em> button on every card to confirm the company identity.</li>
+          <li><strong>Daily Saved-Job Check:</strong> Re-run <code>python scripts/verify_saved_jobs.py</code> daily to prune closed roles.</li>
+        </ul>
+      </section>
     </section>
   </main>
 
   <script>
     const state = {
+      workspace: "jobs",
+      useD1: false,
       jobs: [],
+      funding: [],
       view: "cards",
       hideLead: true,
       onlyUnapplied: false,
+      onlySaved: false,
       search: "",
       region: "All",
       workModel: "All",
       track: "All",
       ats: "All",
+      fundingSearch: "",
+      fundingSource: "All",
+      fundingRound: "All",
       appliedIds: new Set(JSON.parse(localStorage.getItem("fc_applied_ids") || "[]")),
+      savedIds: new Set(JSON.parse(localStorage.getItem("fc_saved_ids") || "[]")),
     };
 
     const $ = (sel) => document.querySelector(sel);
@@ -683,11 +811,54 @@
       $("#kpiApplied").textContent = state.appliedIds.size;
     }
 
+    function saveBookmarks() {
+      localStorage.setItem("fc_saved_ids", JSON.stringify([...state.savedIds]));
+      $("#toggleSavedBtn").textContent = `Only Saved (${state.savedIds.size})`;
+    }
+
+    function syncActionToD1(id) {
+      if (!state.useD1) return;
+      fetch("/api/action", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jobId: id,
+          saved: state.savedIds.has(id),
+          applied: state.appliedIds.has(id),
+        }),
+      }).catch(() => {});
+    }
+
     function toggleApplied(id) {
       if (state.appliedIds.has(id)) state.appliedIds.delete(id);
       else state.appliedIds.add(id);
       saveApplied();
+      syncActionToD1(id);
       render();
+    }
+
+    function toggleSaved(id) {
+      if (state.savedIds.has(id)) state.savedIds.delete(id);
+      else state.savedIds.add(id);
+      saveBookmarks();
+      syncActionToD1(id);
+      render();
+    }
+
+    function jobAgeBadge(updatedAt) {
+      if (!updatedAt) return "";
+      const dt = new Date(updatedAt + "T00:00:00Z");
+      if (Number.isNaN(dt.getTime())) return "";
+      const days = Math.max(0, Math.floor((Date.now() - dt.getTime()) / 86400000));
+      if (days <= 2) return `<span class="pill ok">New · ${days}d</span>`;
+      if (days <= 7) return `<span class="pill info">${days}d ago</span>`;
+      if (days > 21) return `<span class="pill warn" title="Older than 21 days — verify applicant count on LinkedIn/ATS">${days}d · Check</span>`;
+      return `<span class="pill muted">${days}d ago</span>`;
+    }
+
+    function linkedinVerifyHref(j) {
+      if (j.linkedinVerifyUrl) return j.linkedinVerifyUrl;
+      return `https://www.linkedin.com/search/results/companies/?keywords=${encodeURIComponent(j.company || "")}`;
     }
 
     function trackPillClass(track) {
@@ -767,6 +938,7 @@
       return state.jobs.filter((j) => {
         if (state.hideLead && j.isLead) return false;
         if (state.onlyUnapplied && state.appliedIds.has(j.id)) return false;
+        if (state.onlySaved && !state.savedIds.has(j.id)) return false;
         if (state.region !== "All" && j.region !== state.region) return false;
         if (state.workModel !== "All" && j.workModel !== state.workModel) return false;
         if (state.track !== "All" && j.track !== state.track) return false;
@@ -802,6 +974,7 @@
         tableEl.classList.add("hidden");
         cardsEl.innerHTML = list.map((j) => {
           const isApplied = state.appliedIds.has(j.id);
+          const isSaved = state.savedIds.has(j.id);
           return `
             <article class="card job-card ${isApplied ? "applied" : ""}">
               <div>
@@ -810,7 +983,10 @@
                     <div class="job-company">${escapeHtml(j.company)} · ${escapeHtml(j.ats)}</div>
                     <h3 class="job-title">${escapeHtml(j.title)}</h3>
                   </div>
-                  ${j.isLead ? `<span class="pill warn">Lead</span>` : `<span class="pill muted">${escapeHtml(j.level)}</span>`}
+                  <div style="display:flex; gap:5px; align-items:center;">
+                    ${jobAgeBadge(j.updatedAt)}
+                    ${j.isLead ? `<span class="pill warn">Lead</span>` : `<span class="pill muted">${escapeHtml(j.level)}</span>`}
+                  </div>
                 </div>
                 <div class="job-meta">
                   <span class="pill ${trackPillClass(j.track)}">${escapeHtml(j.track)}</span>
@@ -824,9 +1000,15 @@
                   ${(j.tags || []).map((t) => `<span class="tech-tag">${escapeHtml(t)}</span>`).join("")}
                 </div>
                 <div class="job-foot">
-                  <button type="button" onclick="toggleApplied('${escapeHtml(j.id)}')">
-                    ${isApplied ? "✓ Applied" : "Mark Applied"}
-                  </button>
+                  <div style="display:flex; gap:6px; align-items:center;">
+                    <button type="button" onclick="toggleApplied('${escapeHtml(j.id)}')">
+                      ${isApplied ? "✓ Applied" : "Mark Applied"}
+                    </button>
+                    <button type="button" onclick="toggleSaved('${escapeHtml(j.id)}')" title="Save for daily closed-job tracking">
+                      ${isSaved ? "★ Saved" : "☆ Save"}
+                    </button>
+                    <a class="link-btn" href="${escapeHtml(linkedinVerifyHref(j))}" target="_blank" rel="noopener noreferrer" title="Verify company on LinkedIn">LI ↗</a>
+                  </div>
                   <a class="link-btn btn-primary" href="${escapeHtml(j.url)}" target="_blank" rel="noopener noreferrer">
                     Apply on ${escapeHtml(j.ats)} ↗
                   </a>
@@ -906,6 +1088,66 @@
         render();
       });
 
+      $("#toggleSavedBtn").addEventListener("click", () => {
+        state.onlySaved = !state.onlySaved;
+        $("#toggleSavedBtn").classList.toggle("active", state.onlySaved);
+        render();
+      });
+
+      // Workspace switcher
+      $$(".workspace-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.workspace = btn.dataset.ws;
+          $$(".workspace-tab").forEach((b) => b.classList.toggle("active", b === btn));
+          $("#wsJobs").classList.toggle("hidden", state.workspace !== "jobs");
+          $("#wsFunding").classList.toggle("hidden", state.workspace !== "funding");
+          $("#wsRadar").classList.toggle("hidden", state.workspace !== "radar");
+        });
+      });
+
+      // Funding Radar filters
+      $("#fundingSearchInput").addEventListener("input", (e) => {
+        state.fundingSearch = e.target.value;
+        renderFunding();
+      });
+      $("#fundingSourceSelect").addEventListener("change", (e) => {
+        state.fundingSource = e.target.value;
+        renderFunding();
+      });
+      $("#fundingRoundSelect").addEventListener("change", (e) => {
+        state.fundingRound = e.target.value;
+        renderFunding();
+      });
+
+      // Email Alert Extractor
+      $("#extractEmailLinksBtn").addEventListener("click", () => {
+        const raw = $("#emailAlertInput").value || "";
+        const urls = raw.match(/https?:\/\/[^\s<>"'\)\]]+/g) || [];
+        const ignore = ["unsubscribe", "psettings", "mandrillapp", "sendgrid.net", "mailchi.mp", "fonts.googleapis.com", "w3.org"];
+        const unique = [...new Set(urls.map((u) => u.replace(/[.,;:!?]+$/, "")))].filter(
+          (u) => !ignore.some((bad) => u.toLowerCase().includes(bad))
+        );
+        $("#emailExtractCount").textContent = `${unique.length} unique job links extracted`;
+        $("#emailExtractedList").innerHTML = unique.map((u) => {
+          let host = "";
+          try { host = new URL(u).hostname.replace(/^www\./, ""); } catch {}
+          return `
+            <div class="kv-row">
+              <div style="min-width:0; overflow:hidden;">
+                <strong>${escapeHtml(host || "Job Link")}</strong>
+                <div class="brand-sub" style="overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(u)}</div>
+              </div>
+              <a class="link-btn btn-primary" href="${escapeHtml(u)}" target="_blank" rel="noopener noreferrer">Open ↗</a>
+            </div>
+          `;
+        }).join("");
+      });
+      $("#clearEmailLinksBtn").addEventListener("click", () => {
+        $("#emailAlertInput").value = "";
+        $("#emailExtractCount").textContent = "";
+        $("#emailExtractedList").innerHTML = "";
+      });
+
       $("#resetFiltersBtn").addEventListener("click", () => {
         state.search = "";
         state.region = "All";
@@ -914,9 +1156,11 @@
         state.ats = "All";
         state.hideLead = true;
         state.onlyUnapplied = false;
+        state.onlySaved = false;
         $("#searchInput").value = "";
         $("#toggleLeadBtn").classList.add("active");
         $("#toggleUnappliedBtn").classList.remove("active");
+        $("#toggleSavedBtn").classList.remove("active");
         initSelects();
         $$(".imoh-select").forEach((el) => {
           const key = el.dataset.filter;
@@ -927,23 +1171,105 @@
       });
 
       try {
-        const res = await fetch("./data/jobs.json", { cache: "no-store" });
-        const data = await res.json();
+        let data = null;
+        try {
+          const apiRes = await fetch("/api/jobs", { cache: "no-store" });
+          if (apiRes.ok) {
+            data = await apiRes.json();
+            state.useD1 = true;
+          }
+        } catch {}
+        if (!data) {
+          const res = await fetch("./data/jobs.json", { cache: "no-store" });
+          data = await res.json();
+        }
         state.jobs = data.jobs || [];
+        if (state.useD1) {
+          state.jobs.forEach((j) => {
+            if (j.saved) state.savedIds.add(j.id);
+            if (j.applied) state.appliedIds.add(j.id);
+          });
+        }
         const gen = data.generatedAt ? new Date(data.generatedAt).toLocaleString() : "Live";
-        $("#lastUpdatedText").textContent = `Verified ${state.jobs.length} live ATS postings · Updated ${gen}`;
+        const storeLabel = state.useD1 ? "Cloudflare D1" : "Live ATS";
+        $("#lastUpdatedText").textContent = `Verified ${state.jobs.length} ${storeLabel} postings · Updated ${gen}`;
         $("#kpiTotal").textContent = state.jobs.length;
         $("#kpiIsrael").textContent = data.israelCount ?? state.jobs.filter((j) => j.region !== "Remote Worldwide").length;
         $("#kpiRemote").textContent = data.remoteCount ?? state.jobs.filter((j) => j.region === "Remote Worldwide").length;
         $("#kpiAiInfra").textContent = state.jobs.filter((j) => j.track === "AI QA & Eval" || j.track === "QA & Test Infra").length;
         saveApplied();
+        saveBookmarks();
         initSelects();
         render();
       } catch (err) {
-        $("#lastUpdatedText").textContent = "Failed to load data/jobs.json";
+        $("#lastUpdatedText").textContent = "Failed to load jobs data";
         $("#emptyState").classList.remove("hidden");
-        $("#emptyState").textContent = "Could not load ./data/jobs.json. Serve this directory over HTTP (e.g. Cloudflare Pages or python -m http.server).";
+        $("#emptyState").textContent = "Could not load /api/jobs or ./data/jobs.json. Serve this directory over HTTP.";
       }
+
+      try {
+        let fData = null;
+        if (state.useD1) {
+          const fApi = await fetch("/api/funding", { cache: "no-store" });
+          if (fApi.ok) fData = await fApi.json();
+        }
+        if (!fData) {
+          const fRes = await fetch("./data/funding_radar.json", { cache: "no-store" });
+          if (fRes.ok) fData = await fRes.json();
+        }
+        if (fData) {
+          state.funding = fData.rounds || [];
+          $("#wsTabFunding").textContent = `Funding Radar (A-C · ${state.funding.length})`;
+          renderFunding();
+        }
+      } catch {}
+    }
+
+    function renderFunding() {
+      const q = state.fundingSearch.trim().toLowerCase();
+      const list = state.funding.filter((r) => {
+        if (state.fundingSource !== "All" && r.source !== state.fundingSource) return false;
+        if (state.fundingRound !== "All" && r.round !== state.fundingRound) return false;
+        if (q) {
+          const hay = `${r.company} ${r.round} ${r.amount} ${r.source} ${r.title}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      $("#fundingSummary").textContent = `${list.length} of ${state.funding.length} funding signals`;
+      const grid = $("#fundingGrid");
+      const empty = $("#fundingEmpty");
+      if (list.length === 0) {
+        grid.classList.add("hidden");
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+      grid.classList.remove("hidden");
+      grid.innerHTML = list.map((r) => `
+        <article class="card job-card">
+          <div>
+            <div class="job-head">
+              <div>
+                <div class="job-company">${escapeHtml(r.source)} · ${escapeHtml(r.publishedAt)}</div>
+                <h3 class="job-title">${escapeHtml(r.company)}</h3>
+              </div>
+              <div style="display:flex; gap:5px; align-items:center;">
+                <span class="pill accent">${escapeHtml(r.round)}</span>
+                ${r.amount ? `<span class="pill ok">${escapeHtml(r.amount)}</span>` : ""}
+              </div>
+            </div>
+            <p class="job-summary">${escapeHtml(r.title)}</p>
+          </div>
+          <div class="job-foot">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <a class="link-btn btn-primary" href="${escapeHtml(r.linkedinQaPeopleUrl)}" target="_blank" rel="noopener noreferrer">Check Head of QA ↗</a>
+              <a class="link-btn" href="${escapeHtml(r.linkedinCompanyUrl)}" target="_blank" rel="noopener noreferrer">LI Company ↗</a>
+            </div>
+            <a class="link-btn" href="${escapeHtml(r.url)}" target="_blank" rel="noopener noreferrer">Article ↗</a>
+          </div>
+        </article>
+      `).join("");
     }
 
     boot();

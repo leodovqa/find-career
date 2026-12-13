@@ -17,11 +17,15 @@ from ats_common import (  # noqa: E402
     classify_track,
     extract_tags,
     fetch_ashby,
+    fetch_bamboohr,
     fetch_comeet,
     fetch_greenhouse,
     fetch_lever,
+    fetch_teamtailor,
+    fetch_workable,
     is_israel_compatible_remote,
     is_junior_role,
+    linkedin_company_search_url,
     matches_qa_role,
     verify_urls_parallel,
 )
@@ -108,6 +112,17 @@ COMEET_REMOTE_BOARDS = [
     ("Cato Networks", "catonetworks", "A7.008"),
 ]
 
+WORKABLE_REMOTE_BOARDS = [
+    ("TestGorilla", "testgorilla"),
+    ("Hotjar", "hotjar"),
+]
+
+TEAMTAILOR_REMOTE_BOARDS = [
+    ("Teamtailor", "career"),
+]
+
+BAMBOOHR_REMOTE_BOARDS = []
+
 
 def collect_raw_jobs() -> list[dict]:
     tasks = []
@@ -120,6 +135,12 @@ def collect_raw_jobs() -> list[dict]:
             tasks.append(pool.submit(fetch_ashby, name, slug))
         for name, slug, uid in COMEET_REMOTE_BOARDS:
             tasks.append(pool.submit(fetch_comeet, name, slug, uid))
+        for name, slug in WORKABLE_REMOTE_BOARDS:
+            tasks.append(pool.submit(fetch_workable, name, slug))
+        for name, slug in TEAMTAILOR_REMOTE_BOARDS:
+            tasks.append(pool.submit(fetch_teamtailor, name, slug))
+        for name, slug in BAMBOOHR_REMOTE_BOARDS:
+            tasks.append(pool.submit(fetch_bamboohr, name, slug))
 
         all_jobs = []
         for fut in as_completed(tasks):
@@ -167,6 +188,7 @@ def filter_remote_worldwide(raw_jobs: list[dict]) -> list[dict]:
             "location": loc or "Remote (Global / EMEA)",
             "ats": job["ats"],
             "url": url,
+            "linkedinVerifyUrl": linkedin_company_search_url(job["company"]),
             "tags": tags,
             "summary": desc[:220].strip() + ("..." if len(desc) > 220 else ""),
             "updatedAt": job.get("updatedAt") or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
