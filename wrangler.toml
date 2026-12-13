@@ -5,4 +5,4 @@ compatibility_date = "2025-01-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "find-career-db"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "d04c17dc-d533-41df-b031-9784a490c6e7"
