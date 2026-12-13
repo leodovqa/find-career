@@ -147,6 +147,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Run skills, sync to Cloudflare D1, and send Telegram alerts")
     parser.add_argument("--skip-fetch", action="store_true", help="Skip running fetchers and use existing data/*.json")
     parser.add_argument("--dry-run", action="store_true", help="Print Telegram message instead of sending")
+    parser.add_argument("--always-notify", action="store_true", help="Send summary even when 0 new items")
     args = parser.parse_args()
 
     if not args.skip_fetch:
@@ -165,12 +166,24 @@ def main() -> None:
         diff = diff_local_snapshot(jobs, rounds)
 
     has_updates = bool(diff.get("newJobs") or diff.get("newFunding") or diff.get("closedSaved"))
-    if not has_updates:
+    is_manual = args.always_notify or os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+    dashboard_url = os.environ.get("DASHBOARD_URL", "").strip()
+
+    if not has_updates and not is_manual:
         print("[sync_and_alert] No new jobs, funding rounds, or closed saved jobs.")
         return
 
-    dashboard_url = os.environ.get("DASHBOARD_URL", "").strip()
-    msg = format_telegram_message(diff, dashboard_url)
+    if has_updates:
+        msg = format_telegram_message(diff, dashboard_url)
+    else:
+        dash_line = f"\n\n<a href=\"{html.escape(dashboard_url)}\">Open Find Career Dashboard ↗</a>" if dashboard_url else ""
+        msg = (
+            "<b>Find Career · Check Complete</b>\n"
+            f"All caught up — 0 new items.\n"
+            f"• Live Verified Jobs: <b>{len(jobs)}</b>\n"
+            f"• Series A-C Signals: <b>{len(rounds)}</b>"
+            + dash_line
+        )
 
     if args.dry_run:
         print("[sync_and_alert] DRY RUN Telegram message:\n" + msg)
