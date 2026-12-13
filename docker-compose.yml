@@ -1,0 +1,21 @@
+services:
+  web:
+    container_name: find-career-web
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8791:80"
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./data:/usr/share/nginx/html/data:ro
+    restart: unless-stopped
+
+  fetcher:
+    build:
+      context: .
+      dockerfile: Dockerfile.fetcher
+    volumes:
+      - ./data:/app/data
+    profiles:
+      - refresh

@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Career · Verified QA, Automation &amp; AI QA Hub (Israel &amp; Remote)</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f0e0d;
+      --surface: #171513;
+      --surface-2: #1f1c19;
+      --code-bg: #0b0a09;
+      --header-bg: rgba(15, 14, 13, 0.92);
+      --border: #2a2623;
+      --text: #f5f2ef;
+      --muted: #a39a93;
+      --accent: #d97757;
+      --accent-hover: #e4896b;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+    }
+
+    [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f9fafb;
+      --surface: #ffffff;
+      --surface-2: #f3f4f6;
+      --code-bg: #f3f4f6;
+      --header-bg: rgba(255, 255, 255, 0.92);
+      --border: #e5e7eb;
+      --text: #18181b;
+      --muted: #71717a;
+      --accent: #c25937;
+      --accent-hover: #d97757;
+      --cyan: #0891b2;
+      --green: #059669;
+      --amber: #d97706;
+      --red: #dc2626;
+      --purple: #7c3aed;
+    }
+
+    * {
+      box-sizing: border-box;
+      scrollbar-width: thin;
+      scrollbar-color: #35302c transparent;
+    }
+    [data-theme="light"] * {
+      scrollbar-color: #d1d5db transparent;
+    }
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: #35302c;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    [data-theme="light"] ::-webkit-scrollbar-thumb { background: #d1d5db; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+    ::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-size: 13.5px;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Glass Header (exact full-bleed CapVelo / IMOH layout) */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--header-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      background: rgba(217, 119, 87, 0.16);
+      border: 1px solid rgba(217, 119, 87, 0.45);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.1px;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .brand-sub {
+      font-weight: 400;
+      color: var(--muted);
+      font-size: 13px;
+      margin-left: 4px;
+    }
+    .brand-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    @media (max-width: 960px) {
+      .topbar { flex-wrap: wrap; }
+      .topbar-right { flex-wrap: wrap; margin-left: auto; }
+    }
+
+    /* Buttons & Controls */
+    button, a.link-btn {
+      font-family: inherit;
+      font-size: 12px;
+      border-radius: 6px;
+      padding: 6px 11px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s, background 0.15s, color 0.15s;
+      white-space: nowrap;
+    }
+    button:hover, a.link-btn:hover {
+      border-color: var(--accent);
+    }
+    .btn-primary {
+      background: var(--accent) !important;
+      color: #ffffff !important;
+      font-weight: 600;
+      border: 1px solid var(--accent) !important;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover) !important;
+      border-color: var(--accent-hover) !important;
+    }
+    .tab.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(217, 119, 87, 0.14);
+      font-weight: 600;
+    }
+
+    /* Inputs */
+    input[type="search"], input[type="text"] {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+      font-family: inherit;
+      width: 100%;
+      transition: border-color 0.15s;
+    }
+    input[type="search"]:focus, input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    input[type="search"]::-webkit-search-cancel-button {
+      -webkit-appearance: none;
+      height: 14px;
+      width: 14px;
+      border-radius: 999px;
+      background: var(--muted);
+      cursor: pointer;
+      opacity: 0.7;
+    }
+
+    /* Main Container */
+    .container {
+      width: 100%;
+      max-width: 1760px;
+      margin: 0 auto;
+      padding: 16px 24px 48px;
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 900px) {
+      .kpi-grid {
+        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .kpi-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .kpi-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Filters Panel */
+    .filters-card {
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .filters-row {
+      display: grid;
+      grid-template-columns: 2fr repeat(4, minmax(145px, 1fr));
+      gap: 10px;
+      align-items: center;
+    }
+    @media (max-width: 1040px) {
+      .filters-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .filters-row .search-wrap {
+        grid-column: 1 / -1;
+      }
+    }
+    @media (max-width: 600px) {
+      .filters-row { grid-template-columns: 1fr; }
+    }
+
+    .filter-toggles {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .toggle-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Custom IMOH Select Dropdown */
+    .imoh-select {
+      position: relative;
+      width: 100%;
+    }
+    .imoh-select-trigger {
+      width: 100%;
+      justify-content: space-between;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 11px;
+      font-size: 12.5px;
+    }
+    .imoh-select.open .imoh-select-trigger {
+      border-color: var(--accent);
+    }
+    .imoh-select-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px;
+      z-index: 60;
+      display: none;
+      max-height: 260px;
+      overflow-y: auto;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.38);
+    }
+    .imoh-select.open .imoh-select-menu {
+      display: block;
+    }
+    .imoh-select-opt {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 7px 10px;
+      border-radius: 5px;
+      font-size: 12.5px;
+      color: var(--text);
+      justify-content: space-between;
+    }
+    .imoh-select-opt:hover {
+      background: rgba(217, 119, 87, 0.12);
+      border-color: transparent;
+    }
+    .imoh-select-opt.selected {
+      background: rgba(217, 119, 87, 0.18);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    /* Pills */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      white-space: nowrap;
+    }
+    .pill.ok { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+    .pill.warn { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+    .pill.err { background: rgba(239, 68, 68, 0.15); color: var(--red); }
+    .pill.info { background: rgba(34, 211, 238, 0.15); color: var(--cyan); }
+    .pill.accent { background: rgba(217, 119, 87, 0.16); color: var(--accent); }
+    .pill.purple { background: rgba(167, 139, 250, 0.16); color: var(--purple); }
+    .pill.muted { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+
+    /* Job Cards Grid */
+    .jobs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 14px;
+    }
+    .job-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .job-card:hover {
+      border-color: rgba(217, 119, 87, 0.55);
+    }
+    .job-card.applied {
+      opacity: 0.72;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+    .job-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .job-company {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .job-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin: 2px 0 6px;
+      line-height: 1.3;
+    }
+    .job-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .job-summary {
+      font-size: 12.5px;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .job-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .tech-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .job-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Data Table */
+    .table-wrap {
+      overflow-x: auto;
+      padding: 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th {
+      text-align: left;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      font-size: 12.5px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tr:last-child td { border-bottom: none; }
+    tbody tr:hover {
+      background: rgba(217, 119, 87, 0.06);
+    }
+    tbody tr.applied {
+      opacity: 0.72;
+    }
+
+    /* Live Aggregators Hub */
+    hr.divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 24px 0;
+    }
+    .hub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .kv-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+    }
+    .hidden { display: none !important; }
+  </style>
+  <script src="http://imoh.localhost/shared/imoh-nav.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="imoh-hamburger" id="sidebar-toggle" type="button" aria-label="Open navigation menu" title="All IMOH Pages">☰</button>
+      <div class="brand">
+        <span class="brand-mark">FC</span>
+        <div>
+          <div class="brand-title">Find Career <span class="brand-sub">QA, Automation &amp; AI QA Hub</span></div>
+          <div class="brand-meta" id="lastUpdatedText">Loading live ATS verification snapshot...</div>
+        </div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span class="pill ok" id="verifiedBadge">100% Live ATS Verified</span>
+      <button type="button" class="tab active" id="viewCardsBtn">Grid Cards</button>
+      <button type="button" class="tab" id="viewTableBtn">Data Table</button>
+      <button type="button" id="themeToggleBtn" title="Toggle Dark/Light Theme">☀ Light</button>
+      <button type="button" class="imoh-back-btn" id="imoh-back-btn" title="Back to Dashboard">← Back</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KPIs -->
+    <section class="kpi-grid">
+      <div class="card">
+        <div class="kpi-label">Verified Active Jobs</div>
+        <div class="kpi-value" id="kpiTotal">—</div>
+        <div class="kpi-hint" id="kpiShownHint">Showing — matching filters</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Israel Center &amp; North</div>
+        <div class="kpi-value" style="color: var(--accent);" id="kpiIsrael">—</div>
+        <div class="kpi-hint">Hybrid &amp; On-site (No South)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">Remote Worldwide / EMEA</div>
+        <div class="kpi-value" style="color: var(--cyan);" id="kpiRemote">—</div>
+        <div class="kpi-hint">Israel-eligible (No US-only)</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">AI QA &amp; Test Infra</div>
+        <div class="kpi-value" style="color: var(--purple);" id="kpiAiInfra">—</div>
+        <div class="kpi-hint">LLM eval, AI agents &amp; infra</div>
+      </div>
+      <div class="card">
+        <div class="kpi-label">CV Sent Tracker</div>
+        <div class="kpi-value" style="color: var(--green);" id="kpiApplied">0</div>
+        <div class="kpi-hint">Saved locally in browser</div>
+      </div>
+    </section>
+
+    <!-- Multi-Facet Filters -->
+    <section class="card filters-card">
+      <div class="filters-row">
+        <div class="search-wrap">
+          <input type="search" id="searchInput" placeholder="Search role, company, Playwright, Python, AI, infra..." />
+        </div>
+        <div class="imoh-select" data-filter="region">
+          <button type="button" class="imoh-select-trigger"><span class="label">Region: All</span><span>▾</span></button>
+          <div class="imoh-select-menu"></div>
+        </div>
+        <div class="imoh-select" data-filter="workModel">
+          <button type="button" class="imoh-select-trigger"><span class="label">Work Model: All</span><span>▾</span></button>
+          <div class="imoh-select-menu"></div>
+        </div>
+        <div class="imoh-select" data-filter="track">
+          <button type="button" class="imoh-select-trigger"><span class="label">Track: All</span><span>▾</span></button>
+          <div class="imoh-select-menu"></div>
+        </div>
+        <div class="imoh-select" data-filter="ats">
+          <button type="button" class="imoh-select-trigger"><span class="label">ATS: All</span><span>▾</span></button>
+          <div class="imoh-select-menu"></div>
+        </div>
+      </div>
+
+      <div class="filter-toggles">
+        <div class="toggle-group">
+          <button type="button" class="tab active" id="toggleLeadBtn">Hide Lead / Manager Roles</button>
+          <button type="button" class="tab" id="toggleUnappliedBtn">Only Unapplied</button>
+          <button type="button" id="resetFiltersBtn">Reset Filters</button>
+        </div>
+        <div class="brand-sub" id="resultSummary">0 results</div>
+      </div>
+    </section>
+
+    <!-- Cards View -->
+    <section id="cardsView" class="jobs-grid"></section>
+
+    <!-- Table View -->
+    <section id="tableView" class="card table-wrap hidden">
+      <table>
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>Role Title</th>
+            <th>Track</th>
+            <th>Level</th>
+            <th>Work Model</th>
+            <th>Location</th>
+            <th>ATS</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </section>
+
+    <div id="emptyState" class="card empty-state hidden">
+      No verified jobs match your current filters. Try enabling Lead roles or resetting filters.
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Live Aggregators Hub -->
+    <section class="card">
+      <div class="kpi-label">Live ATS Aggregators Hub (Direct Real-Time Queries)</div>
+      <div class="brand-sub">Use these pre-scoped live queries alongside Skill 1 (Israel Hybrid) &amp; Skill 2 (Worldwide Remote) to discover fresh openings.</div>
+      <div class="hub-grid">
+        <div class="kv-row">
+          <div>
+            <strong>Comeet Israel</strong>
+            <div class="brand-sub">300+ Israeli startups (Tel Aviv / Haifa)</div>
+          </div>
+          <a class="link-btn" href="https://www.comeet.com/jobs" target="_blank" rel="noopener noreferrer">Open ↗</a>
+        </div>
+        <div class="kv-row">
+          <div>
+            <strong>Greenhouse Israel QA</strong>
+            <div class="brand-sub">Direct ATS boards in Center &amp; North</div>
+          </div>
+          <a class="link-btn" href="https://www.google.com/search?q=site:job-boards.greenhouse.io+%22QA%22+%22Israel%22+-junior" target="_blank" rel="noopener noreferrer">Search ↗</a>
+        </div>
+        <div class="kv-row">
+          <div>
+            <strong>Lever Worldwide Remote</strong>
+            <div class="brand-sub">Remote QA / SDET / AI Eval (EMEA/Global)</div>
+          </div>
+          <a class="link-btn" href="https://www.google.com/search?q=site:jobs.lever.co+(%22QA%22+OR+%22SDET%22+OR+%22Test+Infrastructure%22)+(%22Remote%22+OR+%22EMEA%22)+-junior" target="_blank" rel="noopener noreferrer">Search ↗</a>
+        </div>
+        <div class="kv-row">
+          <div>
+            <strong>Ashby AI &amp; Infra QA</strong>
+            <div class="brand-sub">Modern AI &amp; infra startups (Remote)</div>
+          </div>
+          <a class="link-btn" href="https://www.google.com/search?q=site:jobs.ashbyhq.com+(%22QA%22+OR+%22Quality%22+OR+%22Evaluation%22)+%22Remote%22+-junior" target="_blank" rel="noopener noreferrer">Search ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      jobs: [],
+      view: "cards",
+      hideLead: true,
+      onlyUnapplied: false,
+      search: "",
+      region: "All",
+      workModel: "All",
+      track: "All",
+      ats: "All",
+      appliedIds: new Set(JSON.parse(localStorage.getItem("fc_applied_ids") || "[]")),
+    };
+
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+    function saveApplied() {
+      localStorage.setItem("fc_applied_ids", JSON.stringify([...state.appliedIds]));
+      $("#kpiApplied").textContent = state.appliedIds.size;
+    }
+
+    function toggleApplied(id) {
+      if (state.appliedIds.has(id)) state.appliedIds.delete(id);
+      else state.appliedIds.add(id);
+      saveApplied();
+      render();
+    }
+
+    function trackPillClass(track) {
+      if (track === "AI QA & Eval") return "purple";
+      if (track === "QA & Test Infra") return "info";
+      if (track === "QA Automation") return "accent";
+      return "muted";
+    }
+
+    function modelPillClass(model) {
+      if (model.includes("Remote (Worldwide")) return "info";
+      if (model === "Hybrid" || model === "Remote (Israel)") return "ok";
+      return "warn";
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildSelectMenu(selectEl, filterKey, labelPrefix, options) {
+      const menu = selectEl.querySelector(".imoh-select-menu");
+      const labelEl = selectEl.querySelector(".label");
+      menu.innerHTML = "";
+      options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "imoh-select-opt" + (state[filterKey] === opt ? " selected" : "");
+        btn.textContent = opt;
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state[filterKey] = opt;
+          labelEl.textContent = `${labelPrefix}: ${opt}`;
+          selectEl.classList.remove("open");
+          buildSelectMenu(selectEl, filterKey, labelPrefix, options);
+          render();
+        });
+        menu.appendChild(btn);
+      });
+    }
+
+    function initSelects() {
+      const regions = ["All", "Center", "North", "Remote Worldwide"];
+      const models = ["All", ...new Set(state.jobs.map((j) => j.workModel))];
+      const tracks = ["All", "AI QA & Eval", "QA & Test Infra", "QA Automation", "QA & Systems"];
+      const atsList = ["All", ...new Set(state.jobs.map((j) => j.ats))];
+
+      const map = {
+        region: ["Region", regions],
+        workModel: ["Work Model", models],
+        track: ["Track", tracks],
+        ats: ["ATS", atsList],
+      };
+
+      $$(".imoh-select").forEach((el) => {
+        const key = el.dataset.filter;
+        const [prefix, opts] = map[key];
+        buildSelectMenu(el, key, prefix, opts);
+        el.querySelector(".imoh-select-trigger").addEventListener("click", (e) => {
+          e.stopPropagation();
+          const wasOpen = el.classList.contains("open");
+          $$(".imoh-select").forEach((x) => x.classList.remove("open"));
+          if (!wasOpen) el.classList.add("open");
+        });
+      });
+
+      document.addEventListener("click", () => {
+        $$(".imoh-select").forEach((x) => x.classList.remove("open"));
+      });
+    }
+
+    function filteredJobs() {
+      const q = state.search.trim().toLowerCase();
+      return state.jobs.filter((j) => {
+        if (state.hideLead && j.isLead) return false;
+        if (state.onlyUnapplied && state.appliedIds.has(j.id)) return false;
+        if (state.region !== "All" && j.region !== state.region) return false;
+        if (state.workModel !== "All" && j.workModel !== state.workModel) return false;
+        if (state.track !== "All" && j.track !== state.track) return false;
+        if (state.ats !== "All" && j.ats !== state.ats) return false;
+        if (q) {
+          const hay = `${j.company} ${j.title} ${j.location} ${j.track} ${j.summary} ${(j.tags || []).join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function render() {
+      const list = filteredJobs();
+      $("#kpiShownHint").textContent = `Showing ${list.length} matching filters`;
+      $("#resultSummary").textContent = `${list.length} of ${state.jobs.length} verified roles`;
+
+      const empty = $("#emptyState");
+      const cardsEl = $("#cardsView");
+      const tableEl = $("#tableView");
+      const tbody = $("#tableBody");
+
+      if (list.length === 0) {
+        empty.classList.remove("hidden");
+        cardsEl.classList.add("hidden");
+        tableEl.classList.add("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+
+      if (state.view === "cards") {
+        cardsEl.classList.remove("hidden");
+        tableEl.classList.add("hidden");
+        cardsEl.innerHTML = list.map((j) => {
+          const isApplied = state.appliedIds.has(j.id);
+          return `
+            <article class="card job-card ${isApplied ? "applied" : ""}">
+              <div>
+                <div class="job-head">
+                  <div>
+                    <div class="job-company">${escapeHtml(j.company)} · ${escapeHtml(j.ats)}</div>
+                    <h3 class="job-title">${escapeHtml(j.title)}</h3>
+                  </div>
+                  ${j.isLead ? `<span class="pill warn">Lead</span>` : `<span class="pill muted">${escapeHtml(j.level)}</span>`}
+                </div>
+                <div class="job-meta">
+                  <span class="pill ${trackPillClass(j.track)}">${escapeHtml(j.track)}</span>
+                  <span class="pill ${modelPillClass(j.workModel)}">${escapeHtml(j.workModel)}</span>
+                  <span class="pill muted">${escapeHtml(j.region)} · ${escapeHtml(j.location)}</span>
+                </div>
+                <p class="job-summary">${escapeHtml(j.summary || "Direct ATS posting — click Apply to view full role requirements.")}</p>
+              </div>
+              <div>
+                <div class="job-tags" style="margin-bottom: 10px;">
+                  ${(j.tags || []).map((t) => `<span class="tech-tag">${escapeHtml(t)}</span>`).join("")}
+                </div>
+                <div class="job-foot">
+                  <button type="button" onclick="toggleApplied('${escapeHtml(j.id)}')">
+                    ${isApplied ? "✓ Applied" : "Mark Applied"}
+                  </button>
+                  <a class="link-btn btn-primary" href="${escapeHtml(j.url)}" target="_blank" rel="noopener noreferrer">
+                    Apply on ${escapeHtml(j.ats)} ↗
+                  </a>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("");
+      } else {
+        cardsEl.classList.add("hidden");
+        tableEl.classList.remove("hidden");
+        tbody.innerHTML = list.map((j) => {
+          const isApplied = state.appliedIds.has(j.id);
+          return `
+            <tr class="${isApplied ? "applied" : ""}">
+              <td><strong>${escapeHtml(j.company)}</strong></td>
+              <td>${escapeHtml(j.title)}</td>
+              <td><span class="pill ${trackPillClass(j.track)}">${escapeHtml(j.track)}</span></td>
+              <td>${j.isLead ? `<span class="pill warn">Lead</span>` : escapeHtml(j.level)}</td>
+              <td><span class="pill ${modelPillClass(j.workModel)}">${escapeHtml(j.workModel)}</span></td>
+              <td>${escapeHtml(j.region)} · ${escapeHtml(j.location)}</td>
+              <td>${escapeHtml(j.ats)}</td>
+              <td>
+                <div style="display:flex; gap:6px; align-items:center;">
+                  <button type="button" onclick="toggleApplied('${escapeHtml(j.id)}')">${isApplied ? "✓" : "Mark"}</button>
+                  <a class="link-btn btn-primary" href="${escapeHtml(j.url)}" target="_blank" rel="noopener noreferrer">Apply ↗</a>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    async function boot() {
+      // Theme init
+      const savedTheme = localStorage.getItem("fc_theme") || "dark";
+      if (savedTheme === "light") document.documentElement.setAttribute("data-theme", "light");
+      $("#themeToggleBtn").textContent = savedTheme === "light" ? "🌙 Dark" : "☀ Light";
+
+      $("#themeToggleBtn").addEventListener("click", () => {
+        const isLight = document.documentElement.getAttribute("data-theme") === "light";
+        const next = isLight ? "dark" : "light";
+        if (next === "light") document.documentElement.setAttribute("data-theme", "light");
+        else document.documentElement.removeAttribute("data-theme");
+        localStorage.setItem("fc_theme", next);
+        $("#themeToggleBtn").textContent = next === "light" ? "🌙 Dark" : "☀ Light";
+      });
+
+      $("#viewCardsBtn").addEventListener("click", () => {
+        state.view = "cards";
+        $("#viewCardsBtn").classList.add("active");
+        $("#viewTableBtn").classList.remove("active");
+        render();
+      });
+      $("#viewTableBtn").addEventListener("click", () => {
+        state.view = "table";
+        $("#viewTableBtn").classList.add("active");
+        $("#viewCardsBtn").classList.remove("active");
+        render();
+      });
+
+      $("#searchInput").addEventListener("input", (e) => {
+        state.search = e.target.value;
+        render();
+      });
+
+      $("#toggleLeadBtn").addEventListener("click", () => {
+        state.hideLead = !state.hideLead;
+        $("#toggleLeadBtn").classList.toggle("active", state.hideLead);
+        render();
+      });
+
+      $("#toggleUnappliedBtn").addEventListener("click", () => {
+        state.onlyUnapplied = !state.onlyUnapplied;
+        $("#toggleUnappliedBtn").classList.toggle("active", state.onlyUnapplied);
+        render();
+      });
+
+      $("#resetFiltersBtn").addEventListener("click", () => {
+        state.search = "";
+        state.region = "All";
+        state.workModel = "All";
+        state.track = "All";
+        state.ats = "All";
+        state.hideLead = true;
+        state.onlyUnapplied = false;
+        $("#searchInput").value = "";
+        $("#toggleLeadBtn").classList.add("active");
+        $("#toggleUnappliedBtn").classList.remove("active");
+        initSelects();
+        $$(".imoh-select").forEach((el) => {
+          const key = el.dataset.filter;
+          const prefix = { region: "Region", workModel: "Work Model", track: "Track", ats: "ATS" }[key];
+          el.querySelector(".label").textContent = `${prefix}: All`;
+        });
+        render();
+      });
+
+      try {
+        const res = await fetch("./data/jobs.json", { cache: "no-store" });
+        const data = await res.json();
+        state.jobs = data.jobs || [];
+        const gen = data.generatedAt ? new Date(data.generatedAt).toLocaleString() : "Live";
+        $("#lastUpdatedText").textContent = `Verified ${state.jobs.length} live ATS postings · Updated ${gen}`;
+        $("#kpiTotal").textContent = state.jobs.length;
+        $("#kpiIsrael").textContent = data.israelCount ?? state.jobs.filter((j) => j.region !== "Remote Worldwide").length;
+        $("#kpiRemote").textContent = data.remoteCount ?? state.jobs.filter((j) => j.region === "Remote Worldwide").length;
+        $("#kpiAiInfra").textContent = state.jobs.filter((j) => j.track === "AI QA & Eval" || j.track === "QA & Test Infra").length;
+        saveApplied();
+        initSelects();
+        render();
+      } catch (err) {
+        $("#lastUpdatedText").textContent = "Failed to load data/jobs.json";
+        $("#emptyState").classList.remove("hidden");
+        $("#emptyState").textContent = "Could not load ./data/jobs.json. Serve this directory over HTTP (e.g. Cloudflare Pages or python -m http.server).";
+      }
+    }
+
+    boot();
+  </script>
+</body>
+</html>
