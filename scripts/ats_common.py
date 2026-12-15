@@ -169,10 +169,38 @@ def matches_qa_role(title: str) -> bool:
     return bool(QA_TITLE_INCLUDE.search(title) or QA_TITLE_INCLUDE_HE.search(title))
 
 
+_LINKEDIN_CACHE: dict[str, str] = {}
+
+
 def linkedin_company_search_url(company: str) -> str:
-    """Return a 1-click LinkedIn company verification search URL."""
-    q = urllib.parse.quote((company or "").strip())
-    return f"https://www.linkedin.com/search/results/companies/?keywords={q}"
+    """Return a verified direct LinkedIn /company/<slug>/ URL if HTTP 200, else clean company search URL."""
+    clean = re.sub(r'["\'()]', "", (company or "").strip())
+    clean = re.sub(r"\s+", " ", clean).strip()
+    if not clean:
+        return "https://www.linkedin.com/search/results/companies/"
+    if clean in _LINKEDIN_CACHE:
+        return _LINKEDIN_CACHE[clean]
+
+    slug_dash = re.sub(r"[^a-z0-9]+", "-", clean.lower()).strip("-")
+    slug_flat = re.sub(r"[^a-z0-9]+", "", clean.lower())
+    candidates = [slug_dash] + ([slug_flat] if slug_flat != slug_dash else [])
+    for slug in candidates:
+        if len(slug) < 2:
+            continue
+        direct = f"https://www.linkedin.com/company/{slug}/"
+        try:
+            req = urllib.request.Request(direct, headers={"User-Agent": USER_AGENT}, method="HEAD")
+            with urllib.request.urlopen(req, timeout=5) as resp:
+                if resp.status == 200 and "/company/" in resp.geturl():
+                    _LINKEDIN_CACHE[clean] = resp.geturl()
+                    return _LINKEDIN_CACHE[clean]
+        except Exception:
+            continue
+
+    q = urllib.parse.quote(clean)
+    fallback = f"https://www.linkedin.com/search/results/companies/?keywords={q}"
+    _LINKEDIN_CACHE[clean] = fallback
+    return fallback
 
 
 def is_junior_role(title: str, description: str = "") -> bool:
