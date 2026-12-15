@@ -101,6 +101,10 @@
       gap: 10px;
       min-width: 0;
     }
+    .brand > div {
+      min-width: 0;
+      flex: 1;
+    }
     .brand-mark {
       width: 30px;
       height: 30px;
@@ -226,7 +230,39 @@
     }
     @media (max-width: 900px) {
       .kpi-grid {
-        grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 640px) {
+      .container {
+        padding: 12px 12px 40px;
+      }
+      .card {
+        padding: 14px;
+      }
+      .kpi-value {
+        font-size: 20px;
+      }
+      .topbar {
+        padding: 10px 12px;
+      }
+      .topbar-left, .brand {
+        width: 100%;
+      }
+      .brand-title {
+        white-space: normal;
+      }
+      .brand-sub {
+        display: block;
+        margin-left: 0;
+        font-size: 12px;
+      }
+      .brand-meta {
+        white-space: normal;
+      }
+      .topbar-right {
+        width: 100%;
+        justify-content: flex-start;
       }
     }
     .card {
@@ -276,6 +312,15 @@
     }
     @media (max-width: 600px) {
       .filters-row { grid-template-columns: 1fr; }
+    }
+    .filters-row-3 {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    @media (max-width: 720px) {
+      .filters-row-3 { grid-template-columns: 1fr; }
     }
 
     .filter-toggles {
@@ -369,11 +414,41 @@
     .pill.accent { background: rgba(217, 119, 87, 0.16); color: var(--accent); }
     .pill.purple { background: rgba(167, 139, 250, 0.16); color: var(--purple); }
     .pill.muted { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+    .match-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+    }
+    .match-badge.high { background: rgba(16, 185, 129, 0.16); color: var(--green); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .match-badge.medium { background: rgba(245, 158, 11, 0.14); color: var(--amber); border: 1px solid rgba(245, 158, 11, 0.3); }
+    .match-badge.low { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+    .fit-line {
+      font-size: 12px;
+      color: var(--cyan);
+      margin: 6px 0 4px;
+      line-height: 1.4;
+    }
+    .red-flag-line {
+      font-size: 12px;
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.22);
+      border-radius: 6px;
+      padding: 5px 8px;
+      margin: 6px 0 4px;
+      line-height: 1.4;
+    }
 
     /* Job Cards Grid */
     .jobs-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
       gap: 14px;
     }
     .job-card {
@@ -381,6 +456,8 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 12px;
+      min-width: 0;
+      overflow: hidden;
       transition: border-color 0.15s, transform 0.15s;
     }
     .job-card:hover {
@@ -395,6 +472,11 @@
       justify-content: space-between;
       align-items: flex-start;
       gap: 8px;
+      flex-wrap: wrap;
+    }
+    .job-head > div:first-child {
+      min-width: 0;
+      flex: 1 1 180px;
     }
     .job-company {
       font-size: 12px;
@@ -441,9 +523,19 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 8px;
       padding-top: 10px;
       border-top: 1px solid var(--border);
+    }
+    .job-foot-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .job-foot .btn-apply {
+      margin-left: auto;
     }
 
     /* Data Table */
@@ -499,6 +591,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
     }
 
@@ -641,7 +734,8 @@
 
       <div class="filter-toggles">
         <div class="toggle-group">
-          <button type="button" class="tab active" id="toggleLeadBtn">Hide Lead / Manager Roles</button>
+          <button type="button" class="tab" id="toggleHighBtn">Only HIGH Matches (0)</button>
+          <button type="button" class="tab" id="toggleLeadBtn">Hide Lead / Manager Roles</button>
           <button type="button" class="tab" id="toggleUnappliedBtn">Only Unapplied</button>
           <button type="button" class="tab" id="toggleSavedBtn">Only Saved (0)</button>
           <button type="button" id="resetFiltersBtn">Reset Filters</button>
@@ -658,13 +752,13 @@
       <table>
         <thead>
           <tr>
+            <th>Match</th>
             <th>Company</th>
             <th>Role Title</th>
             <th>Track</th>
-            <th>Level</th>
             <th>Work Model</th>
             <th>Location</th>
-            <th>ATS</th>
+            <th>Red Flags</th>
             <th>Action</th>
           </tr>
         </thead>
@@ -680,7 +774,7 @@
     <!-- Workspace 2: Funding Radar (Series A-C) -->
     <section id="wsFunding" class="hidden">
       <section class="card filters-card">
-        <div class="filters-row" style="grid-template-columns: 2fr 1fr 1fr;">
+        <div class="filters-row-3">
           <div class="search-wrap">
             <input type="search" id="fundingSearchInput" placeholder="Search startup, round, amount, CTech, Geektime, Globes..." />
           </div>
@@ -788,7 +882,8 @@
       jobs: [],
       funding: [],
       view: "cards",
-      hideLead: true,
+      onlyHigh: false,
+      hideLead: false,
       onlyUnapplied: false,
       onlySaved: false,
       search: "",
@@ -933,22 +1028,33 @@
       });
     }
 
+    function matchBadgeHtml(j) {
+      const score = Number(j.matchScore || 0);
+      const tier = (j.matchTier || (score >= 75 ? "HIGH" : score >= 50 ? "MEDIUM" : "LOW")).toUpperCase();
+      const cls = tier === "HIGH" ? "high" : tier === "MEDIUM" ? "medium" : "low";
+      const label = tier === "HIGH" ? `HIGH · ${score}` : tier === "MEDIUM" ? `MED · ${score}` : `LOW · ${score}`;
+      return `<span class="match-badge ${cls}" title="Profile Match Score">${label}</span>`;
+    }
+
     function filteredJobs() {
       const q = state.search.trim().toLowerCase();
-      return state.jobs.filter((j) => {
-        if (state.hideLead && j.isLead) return false;
-        if (state.onlyUnapplied && state.appliedIds.has(j.id)) return false;
-        if (state.onlySaved && !state.savedIds.has(j.id)) return false;
-        if (state.region !== "All" && j.region !== state.region) return false;
-        if (state.workModel !== "All" && j.workModel !== state.workModel) return false;
-        if (state.track !== "All" && j.track !== state.track) return false;
-        if (state.ats !== "All" && j.ats !== state.ats) return false;
-        if (q) {
-          const hay = `${j.company} ${j.title} ${j.location} ${j.track} ${j.summary} ${(j.tags || []).join(" ")}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      });
+      return state.jobs
+        .filter((j) => {
+          if (state.onlyHigh && j.matchTier !== "HIGH") return false;
+          if (state.hideLead && j.isLead) return false;
+          if (state.onlyUnapplied && state.appliedIds.has(j.id)) return false;
+          if (state.onlySaved && !state.savedIds.has(j.id)) return false;
+          if (state.region !== "All" && j.region !== state.region) return false;
+          if (state.workModel !== "All" && j.workModel !== state.workModel) return false;
+          if (state.track !== "All" && j.track !== state.track) return false;
+          if (state.ats !== "All" && j.ats !== state.ats) return false;
+          if (q) {
+            const hay = `${j.company} ${j.title} ${j.location} ${j.track} ${j.summary} ${j.fitSummary || ""} ${(j.redFlags || []).join(" ")} ${(j.tags || []).join(" ")}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => (b.matchScore || 0) - (a.matchScore || 0));
     }
 
     function render() {
@@ -983,7 +1089,8 @@
                     <div class="job-company">${escapeHtml(j.company)} · ${escapeHtml(j.ats)}</div>
                     <h3 class="job-title">${escapeHtml(j.title)}</h3>
                   </div>
-                  <div style="display:flex; gap:5px; align-items:center;">
+                  <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+                    ${matchBadgeHtml(j)}
                     ${jobAgeBadge(j.updatedAt)}
                     ${j.isLead ? `<span class="pill warn">Lead</span>` : `<span class="pill muted">${escapeHtml(j.level)}</span>`}
                   </div>
@@ -993,6 +1100,8 @@
                   <span class="pill ${modelPillClass(j.workModel)}">${escapeHtml(j.workModel)}</span>
                   <span class="pill muted">${escapeHtml(j.region)} · ${escapeHtml(j.location)}</span>
                 </div>
+                ${j.fitSummary ? `<div class="fit-line">✨ ${escapeHtml(j.fitSummary)}</div>` : ""}
+                ${(j.redFlags && j.redFlags.length) ? `<div class="red-flag-line">🚩 ${escapeHtml(j.redFlags.join(" · "))}</div>` : ""}
                 <p class="job-summary">${escapeHtml(j.summary || "Direct ATS posting — click Apply to view full role requirements.")}</p>
               </div>
               <div>
@@ -1000,7 +1109,7 @@
                   ${(j.tags || []).map((t) => `<span class="tech-tag">${escapeHtml(t)}</span>`).join("")}
                 </div>
                 <div class="job-foot">
-                  <div style="display:flex; gap:6px; align-items:center;">
+                  <div class="job-foot-actions">
                     <button type="button" onclick="toggleApplied('${escapeHtml(j.id)}')">
                       ${isApplied ? "✓ Applied" : "Mark Applied"}
                     </button>
@@ -1009,7 +1118,7 @@
                     </button>
                     <a class="link-btn" href="${escapeHtml(linkedinVerifyHref(j))}" target="_blank" rel="noopener noreferrer" title="Verify company on LinkedIn">LI ↗</a>
                   </div>
-                  <a class="link-btn btn-primary" href="${escapeHtml(j.url)}" target="_blank" rel="noopener noreferrer">
+                  <a class="link-btn btn-primary btn-apply" href="${escapeHtml(j.url)}" target="_blank" rel="noopener noreferrer">
                     Apply on ${escapeHtml(j.ats)} ↗
                   </a>
                 </div>
@@ -1022,15 +1131,16 @@
         tableEl.classList.remove("hidden");
         tbody.innerHTML = list.map((j) => {
           const isApplied = state.appliedIds.has(j.id);
+          const flagsText = (j.redFlags && j.redFlags.length) ? `🚩 ${escapeHtml(j.redFlags[0])}` : "—";
           return `
             <tr class="${isApplied ? "applied" : ""}">
+              <td>${matchBadgeHtml(j)}</td>
               <td><strong>${escapeHtml(j.company)}</strong></td>
               <td>${escapeHtml(j.title)}</td>
               <td><span class="pill ${trackPillClass(j.track)}">${escapeHtml(j.track)}</span></td>
-              <td>${j.isLead ? `<span class="pill warn">Lead</span>` : escapeHtml(j.level)}</td>
               <td><span class="pill ${modelPillClass(j.workModel)}">${escapeHtml(j.workModel)}</span></td>
               <td>${escapeHtml(j.region)} · ${escapeHtml(j.location)}</td>
-              <td>${escapeHtml(j.ats)}</td>
+              <td style="color: ${j.redFlags && j.redFlags.length ? "var(--amber)" : "var(--muted)"}; font-size: 12px;">${flagsText}</td>
               <td>
                 <div style="display:flex; gap:6px; align-items:center;">
                   <button type="button" onclick="toggleApplied('${escapeHtml(j.id)}')">${isApplied ? "✓" : "Mark"}</button>
@@ -1073,6 +1183,12 @@
 
       $("#searchInput").addEventListener("input", (e) => {
         state.search = e.target.value;
+        render();
+      });
+
+      $("#toggleHighBtn").addEventListener("click", () => {
+        state.onlyHigh = !state.onlyHigh;
+        $("#toggleHighBtn").classList.toggle("active", state.onlyHigh);
         render();
       });
 
@@ -1154,11 +1270,13 @@
         state.workModel = "All";
         state.track = "All";
         state.ats = "All";
-        state.hideLead = true;
+        state.onlyHigh = false;
+        state.hideLead = false;
         state.onlyUnapplied = false;
         state.onlySaved = false;
         $("#searchInput").value = "";
-        $("#toggleLeadBtn").classList.add("active");
+        $("#toggleHighBtn").classList.remove("active");
+        $("#toggleLeadBtn").classList.remove("active");
         $("#toggleUnappliedBtn").classList.remove("active");
         $("#toggleSavedBtn").classList.remove("active");
         initSelects();
@@ -1184,6 +1302,8 @@
           data = await res.json();
         }
         state.jobs = data.jobs || [];
+        const highCount = state.jobs.filter((j) => j.matchTier === "HIGH").length;
+        $("#toggleHighBtn").textContent = `Only HIGH Matches (${highCount})`;
         if (state.useD1) {
           state.jobs.forEach((j) => {
             if (j.saved) state.savedIds.add(j.id);

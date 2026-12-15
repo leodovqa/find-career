@@ -1,0 +1,80 @@
+{
+  "candidateName": "Leo",
+  "targetSummary": "Senior / Lead QA Automation, AI/LLM Evals, and Test Infrastructure Engineer (Playwright/TS, CI/CD, Docker/K8s)",
+  "tiers": {
+    "high": 75,
+    "medium": 50
+  },
+  "baseScore": 40,
+  "strengths": [
+    {
+      "id": "playwright_ts",
+      "label": "Playwright / TypeScript / JS",
+      "points": 18,
+      "keywords": ["playwright", "typescript", "javascript", "node.js", "nodejs", "cypress"]
+    },
+    {
+      "id": "ai_evals",
+      "label": "AI / LLM Evals & Agent Testing",
+      "points": 18,
+      "keywords": ["ai", "llm", "genai", "generative ai", "agent", "agents", "eval", "evals", "evaluation", "rag", "copilot", "prompt", "machine learning"]
+    },
+    {
+      "id": "cicd_infra",
+      "label": "CI/CD & Test Infrastructure",
+      "points": 15,
+      "keywords": ["ci/cd", "cicd", "github actions", "docker", "kubernetes", "k8s", "test infra", "test infrastructure", "qa infra", "automation infra", "framework", "harness", "pipeline"]
+    },
+    {
+      "id": "lead_arch",
+      "label": "QA Lead / Management / Architecture",
+      "points": 12,
+      "keywords": ["lead", "tech lead", "team lead", "manager", "head of", "architect", "principal", "strategy", "mentoring", "ownership"]
+    },
+    {
+      "id": "python_api",
+      "label": "Python / API Automation",
+      "points": 8,
+      "keywords": ["python", "pytest", "rest", "graphql", "api testing", "backend"]
+    }
+  ],
+  "workModelBonus": {
+    "Remote Worldwide": 8,
+    "Remote (Israel)": 8,
+    "Hybrid": 6,
+    "On-site (Check Hybrid)": 0
+  },
+  "freshness": {
+    "recentDays": 7,
+    "recentBonus": 5,
+    "warmDays": 14,
+    "warmBonus": 2,
+    "staleDays": 30,
+    "stalePenalty": 15
+  },
+  "redFlags": {
+    "manualOnlyPenalty": 28,
+    "stackMismatchPenalty": 18,
+    "javaLegacyPenalty": 8,
+    "outsourcingPenalty": 22,
+    "clearancePenalty": 20,
+    "outsourcingKeywords": [
+      "outsourcing", "consultancy", "consulting", "staffing", "agency",
+      "client site", "qualitest", "malam", "ness", "matrix", "aman", "sqlink"
+    ],
+    "clearanceKeywords": [
+      "security clearance", "clearance required", "top secret", "itar",
+      "us citizen", "citizenship required", "classified", "defense",
+      "סיווג ביטחוני", "סיווג בטחוני"
+    ],
+    "stackMismatchKeywords": [
+      "c#", ".net", "dotnet", "embedded", "firmware", "fpga", "pcb",
+      "hardware", "rf ", "silicon", "chip", "asic"
+    ]
+  },
+  "llmDeepDive": {
+    "enabled": true,
+    "maxHighJobsPerRun": 8,
+    "minScoreForLlm": 70
+  }
+}

@@ -123,10 +123,48 @@ export async function onRequestPost({ request, env }) {
     return Response.json({ ok: true });
   }
 
+  if (cmd === "/top" || cmd === "/digest") {
+    if (!env.DB) {
+      await sendReply(botToken, chatId, "D1 database not bound.");
+      return Response.json({ ok: true });
+    }
+    const { results } = await env.DB.prepare(`
+      SELECT company, title, url, region, work_model, match_score, match_tier, fit_summary, red_flags_json
+      FROM jobs
+      WHERE status = 'open' AND match_tier = 'HIGH'
+      ORDER BY match_score DESC, company ASC
+      LIMIT 7
+    `).all();
+    if (!results || results.length === 0) {
+      await sendReply(botToken, chatId, "No <b>HIGH</b> match jobs (75+) in D1 yet. Run /check to refresh.");
+      return Response.json({ ok: true });
+    }
+    const blocks = results.map((r) => {
+      const flags = JSON.parse(r.red_flags_json || "[]");
+      const flagLine = flags.length ? `\n   🚩 ${flags.slice(0, 2).join(" | ")}` : "\n   ✅ No major red flags";
+      const fitLine = r.fit_summary ? `\n   ✨ ${r.fit_summary}` : "";
+      return (
+        `🔥 <b>[${r.match_score}/100 · HIGH]</b> <b>${r.company}</b> — <a href="${r.url}">${r.title}</a>\n` +
+        `   📍 ${r.region} · ${r.work_model}` +
+        fitLine +
+        flagLine
+      );
+    });
+    await sendReply(
+      botToken,
+      chatId,
+      `<b>Find Career · Top HIGH-Match Jobs (${results.length})</b>\n\n` +
+        blocks.join("\n\n") +
+        `\n\n<a href="https://find-career.pages.dev">Open Dashboard ↗</a>`
+    );
+    return Response.json({ ok: true });
+  }
+
   await sendReply(
     botToken,
     chatId,
     `<b>Find Career Bot Commands</b>\n` +
+      `/top — Top HIGH-match jobs with fit details & red flags\n` +
       `/check — Run live QA & Funding Radar scan now\n` +
       `/status — Live D1 counts & dashboard link\n` +
       `/saved — List your saved jobs & open/closed status`

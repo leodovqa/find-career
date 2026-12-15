@@ -16,6 +16,26 @@ export async function onRequestPost({ request, env }) {
     const rounds = Array.isArray(payload.rounds) ? payload.rounds : [];
     const now = new Date().toISOString();
 
+    // Auto-migrate existing D1 tables if scoring columns are missing
+    try {
+      await env.DB.prepare("SELECT match_score FROM jobs LIMIT 1").first();
+    } catch {
+      const alters = [
+        "ALTER TABLE jobs ADD COLUMN match_score INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE jobs ADD COLUMN match_tier TEXT NOT NULL DEFAULT 'MEDIUM'",
+        "ALTER TABLE jobs ADD COLUMN match_reasons_json TEXT NOT NULL DEFAULT '[]'",
+        "ALTER TABLE jobs ADD COLUMN red_flags_json TEXT NOT NULL DEFAULT '[]'",
+        "ALTER TABLE jobs ADD COLUMN fit_summary TEXT NOT NULL DEFAULT ''",
+      ];
+      for (const sql of alters) {
+        try {
+          await env.DB.prepare(sql).run();
+        } catch {
+          // ignore if column already exists
+        }
+      }
+    }
+
     const { results: existingJobs } = await env.DB.prepare("SELECT id, url, status FROM jobs").all();
     const existingByUrl = new Map((existingJobs || []).map((r) => [r.url, r]));
 
@@ -35,8 +55,9 @@ export async function onRequestPost({ request, env }) {
         INSERT INTO jobs (
           id, company, title, track, level, is_lead, work_model, region, location,
           ats, url, linkedin_verify_url, tags_json, summary, updated_at, skill_source,
+          match_score, match_tier, match_reasons_json, red_flags_json, fit_summary,
           status, first_seen_at, last_seen_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?)
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?)
         ON CONFLICT(url) DO UPDATE SET
           title = excluded.title,
           track = excluded.track,
@@ -48,13 +69,20 @@ export async function onRequestPost({ request, env }) {
           tags_json = excluded.tags_json,
           summary = excluded.summary,
           updated_at = excluded.updated_at,
+          match_score = excluded.match_score,
+          match_tier = excluded.match_tier,
+          match_reasons_json = excluded.match_reasons_json,
+          red_flags_json = excluded.red_flags_json,
+          fit_summary = excluded.fit_summary,
           status = 'open',
           last_seen_at = excluded.last_seen_at
       `).bind(
         j.id, j.company, j.title, j.track, j.level, j.isLead ? 1 : 0,
         j.workModel, j.region, j.location, j.ats, j.url, j.linkedinVerifyUrl || "",
         JSON.stringify(j.tags || []), j.summary || "", j.updatedAt || "",
-        j.skillSource || "", now, now
+        j.skillSource || "", Number(j.matchScore || 0), j.matchTier || "MEDIUM",
+        JSON.stringify(j.matchReasons || []), JSON.stringify(j.redFlags || []),
+        j.fitSummary || "", now, now
       ).run();
     }
 

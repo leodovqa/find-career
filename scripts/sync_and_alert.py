@@ -9,6 +9,7 @@ import os
 import subprocess
 import sys
 import urllib.request
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -87,24 +88,96 @@ def diff_local_snapshot(jobs: list[dict], rounds: list[dict]) -> dict:
     return {"newJobs": new_jobs, "newFunding": new_rounds, "closedSaved": []}
 
 
+def _format_high_job_block(j: dict) -> list[str]:
+    comp = html.escape(j.get("company", ""))
+    title = html.escape(j.get("title", ""))
+    region = html.escape(j.get("region", ""))
+    work_model = html.escape(j.get("workModel", ""))
+    ats = html.escape(j.get("ats", ""))
+    url = html.escape(j.get("url", ""))
+    score = j.get("matchScore", 0)
+    fit = html.escape(j.get("fitSummary", ""))
+    flags = j.get("redFlags") or []
+
+    block = [
+        f"🔥 <b>[{score}/100 · HIGH]</b> <b>{comp}</b> — <a href=\"{url}\">{title}</a>",
+        f"   📍 {region} · {work_model} · {ats}",
+    ]
+    if fit:
+        block.append(f"   ✨ Fit: {fit}")
+    if flags:
+        flag_text = html.escape(" | ".join(flags[:3]))
+        block.append(f"   🚩 Red flags: {flag_text}")
+    else:
+        block.append("   ✅ No major red flags")
+    return block
+
+
+def format_daily_digest(jobs: list[dict], rounds: list[dict], dashboard_url: str) -> str:
+    ranked = sorted(jobs, key=lambda x: (-int(x.get("matchScore", 0)), x.get("company", "").lower()))
+    high_jobs = [j for j in ranked if j.get("matchTier") == "HIGH"]
+    med_count = sum(1 for j in ranked if j.get("matchTier") == "MEDIUM")
+    low_count = sum(1 for j in ranked if j.get("matchTier") == "LOW")
+
+    lines: list[str] = ["<b>Find Career · Daily HIGH-Match Report</b>"]
+    lines.append(f"<i>{len(high_jobs)} HIGH · {med_count} Medium · {low_count} Low across {len(jobs)} live jobs</i>")
+
+    if high_jobs:
+        lines.append(f"\n<b>Top HIGH Jobs to Apply ({min(len(high_jobs), 7)}/{len(high_jobs)})</b>")
+        for j in high_jobs[:7]:
+            lines.extend(_format_high_job_block(j))
+        if len(high_jobs) > 7:
+            lines.append(f"\n<i>+{len(high_jobs) - 7} more HIGH matches on dashboard</i>")
+    else:
+        top_med = [j for j in ranked if j.get("matchTier") == "MEDIUM"][:3]
+        lines.append("\nNo 75+ HIGH matches today. Closest Medium matches:")
+        for j in top_med:
+            lines.append(
+                f"• <b>[{j.get('matchScore', 0)}/100]</b> <b>{html.escape(j.get('company', ''))}</b> — "
+                f"<a href=\"{html.escape(j.get('url', ''))}\">{html.escape(j.get('title', ''))}</a>"
+            )
+
+    if rounds:
+        lines.append(f"\n<i>Series A–C Funding Radar: {len(rounds)} tracked companies</i>")
+
+    if dashboard_url:
+        lines.append(f"\n<a href=\"{html.escape(dashboard_url)}\">Open Find Career Dashboard ↗</a>")
+    return "\n".join(lines)
+
+
 def format_telegram_message(diff: dict, dashboard_url: str) -> str:
-    new_jobs = diff.get("newJobs", [])
+    new_jobs = sorted(
+        diff.get("newJobs", []),
+        key=lambda x: (-int(x.get("matchScore", 0)), x.get("company", "").lower()),
+    )
     new_funding = diff.get("newFunding", [])
     closed_saved = diff.get("closedSaved", [])
 
     lines: list[str] = ["<b>Find Career · QA Radar Update</b>"]
 
     if new_jobs:
-        lines.append(f"\n<b>New Verified Jobs ({len(new_jobs)})</b>")
-        for j in new_jobs[:8]:
-            comp = html.escape(j.get("company", ""))
-            title = html.escape(j.get("title", ""))
-            region = html.escape(j.get("region", ""))
-            ats = html.escape(j.get("ats", ""))
-            url = html.escape(j.get("url", ""))
-            lines.append(f"• <b>{comp}</b> — <a href=\"{url}\">{title}</a> ({region} · {ats})")
-        if len(new_jobs) > 8:
-            lines.append(f"  <i>+{len(new_jobs) - 8} more on dashboard</i>")
+        high_new = [j for j in new_jobs if j.get("matchTier") == "HIGH"]
+        med_new = [j for j in new_jobs if j.get("matchTier") == "MEDIUM"]
+        low_new = [j for j in new_jobs if j.get("matchTier") == "LOW"]
+
+        if high_new:
+            lines.append(f"\n<b>New HIGH-Match Jobs ({len(high_new)})</b>")
+            for j in high_new[:6]:
+                lines.extend(_format_high_job_block(j))
+            if len(high_new) > 6:
+                lines.append(f"  <i>+{len(high_new) - 6} more HIGH matches on dashboard</i>")
+
+        if med_new or low_new:
+            lines.append(
+                f"\n<b>Other New Jobs ({len(med_new) + len(low_new)})</b>: "
+                f"{len(med_new)} Medium · {len(low_new)} Low"
+            )
+            for j in med_new[:3]:
+                comp = html.escape(j.get("company", ""))
+                title = html.escape(j.get("title", ""))
+                url = html.escape(j.get("url", ""))
+                score = j.get("matchScore", 0)
+                lines.append(f"• <b>[{score}]</b> <b>{comp}</b> — <a href=\"{url}\">{title}</a>")
 
     if new_funding:
         lines.append(f"\n<b>New Series A-C Funding ({len(new_funding)})</b>")
@@ -148,6 +221,7 @@ def main() -> None:
     parser.add_argument("--skip-fetch", action="store_true", help="Skip running fetchers and use existing data/*.json")
     parser.add_argument("--dry-run", action="store_true", help="Print Telegram message instead of sending")
     parser.add_argument("--always-notify", action="store_true", help="Send summary even when 0 new items")
+    parser.add_argument("--digest", action="store_true", help="Send daily HIGH-match report with details & red flags")
     args = parser.parse_args()
 
     if not args.skip_fetch:
@@ -167,13 +241,18 @@ def main() -> None:
 
     has_updates = bool(diff.get("newJobs") or diff.get("newFunding") or diff.get("closedSaved"))
     is_manual = args.always_notify or os.environ.get("GITHUB_EVENT_NAME") == "workflow_dispatch"
+    is_morning_digest = args.digest or (
+        os.environ.get("GITHUB_EVENT_NAME") == "schedule" and datetime.now(timezone.utc).hour == 6
+    )
     dashboard_url = os.environ.get("DASHBOARD_URL", "").strip()
 
-    if not has_updates and not is_manual:
+    if not has_updates and not is_manual and not is_morning_digest:
         print("[sync_and_alert] No new jobs, funding rounds, or closed saved jobs.")
         return
 
-    if has_updates:
+    if is_morning_digest:
+        msg = format_daily_digest(jobs, rounds, dashboard_url)
+    elif has_updates:
         msg = format_telegram_message(diff, dashboard_url)
     else:
         dash_line = f"\n\n<a href=\"{html.escape(dashboard_url)}\">Open Find Career Dashboard ↗</a>" if dashboard_url else ""

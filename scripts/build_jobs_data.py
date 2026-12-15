@@ -6,6 +6,8 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
+from score_jobs import score_jobs_list
+
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / "data"
 
@@ -31,16 +33,24 @@ def main() -> None:
         seen_urls.add(url)
         merged.append(job)
 
+    scored = score_jobs_list(merged)
+
     out = {
         "generatedAt": datetime.now(timezone.utc).isoformat(),
-        "totalCount": len(merged),
-        "israelCount": sum(1 for j in merged if j.get("region") in {"Center", "North"}),
-        "remoteCount": sum(1 for j in merged if j.get("region") == "Remote Worldwide"),
-        "jobs": merged,
+        "totalCount": len(scored),
+        "israelCount": sum(1 for j in scored if j.get("region") in {"Center", "North"}),
+        "remoteCount": sum(1 for j in scored if j.get("region") == "Remote Worldwide"),
+        "highCount": sum(1 for j in scored if j.get("matchTier") == "HIGH"),
+        "mediumCount": sum(1 for j in scored if j.get("matchTier") == "MEDIUM"),
+        "lowCount": sum(1 for j in scored if j.get("matchTier") == "LOW"),
+        "jobs": scored,
     }
     out_path = DATA_DIR / "jobs.json"
     out_path.write_text(json.dumps(out, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[build_jobs_data] Merged {len(merged)} verified jobs (Israel: {out['israelCount']}, Remote: {out['remoteCount']}) -> {out_path}")
+    print(
+        f"[build_jobs_data] Merged & scored {len(scored)} verified jobs "
+        f"(HIGH: {out['highCount']}, MED: {out['mediumCount']}, LOW: {out['lowCount']}) -> {out_path}"
+    )
 
 
 if __name__ == "__main__":

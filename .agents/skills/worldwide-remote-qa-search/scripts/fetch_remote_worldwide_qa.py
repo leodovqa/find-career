@@ -191,6 +191,7 @@ def filter_remote_worldwide(raw_jobs: list[dict]) -> list[dict]:
             "linkedinVerifyUrl": linkedin_company_search_url(job["company"]),
             "tags": tags,
             "summary": desc[:220].strip() + ("..." if len(desc) > 220 else ""),
+            "description": desc[:3500].strip(),
             "updatedAt": job.get("updatedAt") or datetime.now(timezone.utc).strftime("%Y-%m-%d"),
             "skillSource": "worldwide-remote-qa-search",
         })

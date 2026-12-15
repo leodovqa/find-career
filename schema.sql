@@ -17,6 +17,11 @@ CREATE TABLE IF NOT EXISTS jobs (
   summary TEXT NOT NULL DEFAULT '',
   updated_at TEXT,
   skill_source TEXT,
+  match_score INTEGER NOT NULL DEFAULT 0,
+  match_tier TEXT NOT NULL DEFAULT 'MEDIUM',
+  match_reasons_json TEXT NOT NULL DEFAULT '[]',
+  red_flags_json TEXT NOT NULL DEFAULT '[]',
+  fit_summary TEXT NOT NULL DEFAULT '',
   status TEXT NOT NULL DEFAULT 'open',
   first_seen_at TEXT NOT NULL,
   last_seen_at TEXT NOT NULL
