@@ -1376,10 +1376,10 @@
                 <div class="job-company">${escapeHtml(r.source)} · ${escapeHtml(r.publishedAt)}</div>
                 <h3 class="job-title">${escapeHtml(r.company)}</h3>
               </div>
-              <div style="display:flex; gap:5px; align-items:center;">
-                <span class="pill accent">${escapeHtml(r.round)}</span>
-                ${r.amount ? `<span class="pill ok">${escapeHtml(r.amount)}</span>` : ""}
-              </div>
+            </div>
+            <div class="job-meta">
+              <span class="pill accent">${escapeHtml(r.round)}</span>
+              ${r.amount ? `<span class="pill ok">${escapeHtml(r.amount)}</span>` : ""}
             </div>
             <p class="job-summary">${escapeHtml(r.title)}</p>
           </div>

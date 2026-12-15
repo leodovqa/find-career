@@ -138,7 +138,15 @@ def format_daily_digest(jobs: list[dict], rounds: list[dict], dashboard_url: str
             )
 
     if rounds:
-        lines.append(f"\n<i>Series A–C Funding Radar: {len(rounds)} tracked companies</i>")
+        recent_rounds = sorted(rounds, key=lambda r: r.get("publishedAt", ""), reverse=True)[:4]
+        lines.append(f"\n<b>Recent Series A–C Funding ({len(rounds)} tracked)</b>")
+        for r in recent_rounds:
+            comp = html.escape(r.get("company", ""))
+            rnd = html.escape(r.get("round", ""))
+            amt = html.escape(r.get("amount", ""))
+            qa_url = html.escape(r.get("linkedinQaPeopleUrl") or r.get("url", ""))
+            amt_txt = f" ({amt})" if amt else ""
+            lines.append(f"• <b>{comp}</b> · {rnd}{amt_txt} — <a href=\"{qa_url}\">Check Head of QA ↗</a>")
 
     if dashboard_url:
         lines.append(f"\n<a href=\"{html.escape(dashboard_url)}\">Open Find Career Dashboard ↗</a>")
