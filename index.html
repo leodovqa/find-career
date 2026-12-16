@@ -94,12 +94,15 @@
       align-items: center;
       gap: 12px;
       min-width: 0;
+      flex: 1 1 auto;
+      overflow: hidden;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 10px;
       min-width: 0;
+      width: 100%;
     }
     .brand > div {
       min-width: 0;
@@ -124,6 +127,8 @@
       letter-spacing: 0.1px;
       line-height: 1.25;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .brand-sub {
       font-weight: 400;
@@ -144,10 +149,19 @@
       align-items: center;
       gap: 8px;
       flex-shrink: 0;
+      flex-wrap: nowrap;
     }
     @media (max-width: 960px) {
+      .topbar { padding: 8px 14px; gap: 8px; }
+      .brand-sub { display: none; }
+      .topbar-right { gap: 6px; }
+      .topbar-right button { padding: 5px 9px; font-size: 11.5px; }
+    }
+    @media (max-width: 720px) {
       .topbar { flex-wrap: wrap; }
-      .topbar-right { flex-wrap: wrap; margin-left: auto; }
+      .topbar-left { flex: 1 1 100%; }
+      .topbar-right { width: 100%; justify-content: flex-start; flex-wrap: nowrap; }
+      #verifiedBadge { display: none; }
     }
 
     /* Buttons & Controls */
@@ -649,6 +663,48 @@
       gap: 6px;
     }
     .checklist-ul strong { color: var(--text); }
+
+    /* Collapsible Sections */
+    .collapsible-section {
+      margin-bottom: 14px;
+    }
+    .section-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .section-bar-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .section-toggle-btn {
+      padding: 3px 9px;
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .section-toggle-btn:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+    .section-body.collapsed {
+      display: none;
+    }
+    .collapsible-section .kpi-grid,
+    .collapsible-section .filters-card {
+      margin-bottom: 0;
+    }
   </style>
 </head>
 <body>
@@ -680,69 +736,85 @@
 
     <section id="wsJobs">
     <!-- KPIs -->
-    <section class="kpi-grid">
-      <div class="card">
-        <div class="kpi-label">Verified Active Jobs</div>
-        <div class="kpi-value" id="kpiTotal">—</div>
-        <div class="kpi-hint" id="kpiShownHint">Showing — matching filters</div>
+    <div class="collapsible-section" data-collapse-id="jobs-kpis">
+      <div class="section-bar">
+        <span class="section-bar-title">Overview Tiles</span>
+        <button type="button" class="section-toggle-btn" aria-expanded="true" aria-controls="kpiSectionBody">▾ Collapse</button>
       </div>
-      <div class="card">
-        <div class="kpi-label">Israel Center &amp; North</div>
-        <div class="kpi-value" style="color: var(--accent);" id="kpiIsrael">—</div>
-        <div class="kpi-hint">Hybrid &amp; On-site (No South)</div>
+      <div id="kpiSectionBody" class="section-body">
+        <section class="kpi-grid">
+          <div class="card">
+            <div class="kpi-label">Verified Active Jobs</div>
+            <div class="kpi-value" id="kpiTotal">—</div>
+            <div class="kpi-hint" id="kpiShownHint">Showing — matching filters</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Israel Center &amp; North</div>
+            <div class="kpi-value" style="color: var(--accent);" id="kpiIsrael">—</div>
+            <div class="kpi-hint">Hybrid &amp; On-site (No South)</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">Remote Worldwide / EMEA</div>
+            <div class="kpi-value" style="color: var(--cyan);" id="kpiRemote">—</div>
+            <div class="kpi-hint">Israel-eligible (No US-only)</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">AI QA &amp; Test Infra</div>
+            <div class="kpi-value" style="color: var(--purple);" id="kpiAiInfra">—</div>
+            <div class="kpi-hint">LLM eval, AI agents &amp; infra</div>
+          </div>
+          <div class="card">
+            <div class="kpi-label">CV Sent Tracker</div>
+            <div class="kpi-value" style="color: var(--green);" id="kpiApplied">0</div>
+            <div class="kpi-hint">Saved locally in browser</div>
+          </div>
+        </section>
       </div>
-      <div class="card">
-        <div class="kpi-label">Remote Worldwide / EMEA</div>
-        <div class="kpi-value" style="color: var(--cyan);" id="kpiRemote">—</div>
-        <div class="kpi-hint">Israel-eligible (No US-only)</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">AI QA &amp; Test Infra</div>
-        <div class="kpi-value" style="color: var(--purple);" id="kpiAiInfra">—</div>
-        <div class="kpi-hint">LLM eval, AI agents &amp; infra</div>
-      </div>
-      <div class="card">
-        <div class="kpi-label">CV Sent Tracker</div>
-        <div class="kpi-value" style="color: var(--green);" id="kpiApplied">0</div>
-        <div class="kpi-hint">Saved locally in browser</div>
-      </div>
-    </section>
+    </div>
 
     <!-- Multi-Facet Filters -->
-    <section class="card filters-card">
-      <div class="filters-row">
-        <div class="search-wrap">
-          <input type="search" id="searchInput" placeholder="Search role, company, Playwright, Python, AI, infra..." />
-        </div>
-        <div class="imoh-select" data-filter="region">
-          <button type="button" class="imoh-select-trigger"><span class="label">Region: All</span><span>▾</span></button>
-          <div class="imoh-select-menu"></div>
-        </div>
-        <div class="imoh-select" data-filter="workModel">
-          <button type="button" class="imoh-select-trigger"><span class="label">Work Model: All</span><span>▾</span></button>
-          <div class="imoh-select-menu"></div>
-        </div>
-        <div class="imoh-select" data-filter="track">
-          <button type="button" class="imoh-select-trigger"><span class="label">Track: All</span><span>▾</span></button>
-          <div class="imoh-select-menu"></div>
-        </div>
-        <div class="imoh-select" data-filter="ats">
-          <button type="button" class="imoh-select-trigger"><span class="label">ATS: All</span><span>▾</span></button>
-          <div class="imoh-select-menu"></div>
-        </div>
+    <div class="collapsible-section" data-collapse-id="jobs-filters">
+      <div class="section-bar">
+        <span class="section-bar-title">Filters &amp; Search</span>
+        <button type="button" class="section-toggle-btn" aria-expanded="true" aria-controls="filtersSectionBody">▾ Collapse</button>
       </div>
+      <div id="filtersSectionBody" class="section-body">
+        <section class="card filters-card">
+          <div class="filters-row">
+            <div class="search-wrap">
+              <input type="search" id="searchInput" placeholder="Search role, company, Playwright, Python, AI, infra..." />
+            </div>
+            <div class="imoh-select" data-filter="region">
+              <button type="button" class="imoh-select-trigger"><span class="label">Region: All</span><span>▾</span></button>
+              <div class="imoh-select-menu"></div>
+            </div>
+            <div class="imoh-select" data-filter="workModel">
+              <button type="button" class="imoh-select-trigger"><span class="label">Work Model: All</span><span>▾</span></button>
+              <div class="imoh-select-menu"></div>
+            </div>
+            <div class="imoh-select" data-filter="track">
+              <button type="button" class="imoh-select-trigger"><span class="label">Track: All</span><span>▾</span></button>
+              <div class="imoh-select-menu"></div>
+            </div>
+            <div class="imoh-select" data-filter="ats">
+              <button type="button" class="imoh-select-trigger"><span class="label">ATS: All</span><span>▾</span></button>
+              <div class="imoh-select-menu"></div>
+            </div>
+          </div>
 
-      <div class="filter-toggles">
-        <div class="toggle-group">
-          <button type="button" class="tab" id="toggleHighBtn">Only HIGH Matches (0)</button>
-          <button type="button" class="tab" id="toggleLeadBtn">Hide Lead / Manager Roles</button>
-          <button type="button" class="tab" id="toggleUnappliedBtn">Only Unapplied</button>
-          <button type="button" class="tab" id="toggleSavedBtn">Only Saved (0)</button>
-          <button type="button" id="resetFiltersBtn">Reset Filters</button>
-        </div>
-        <div class="brand-sub" id="resultSummary">0 results</div>
+          <div class="filter-toggles">
+            <div class="toggle-group">
+              <button type="button" class="tab" id="toggleHighBtn">Only HIGH Matches (0)</button>
+              <button type="button" class="tab" id="toggleLeadBtn">Hide Lead / Manager Roles</button>
+              <button type="button" class="tab" id="toggleUnappliedBtn">Only Unapplied</button>
+              <button type="button" class="tab" id="toggleSavedBtn">Only Saved (0)</button>
+              <button type="button" id="resetFiltersBtn">Reset Filters</button>
+            </div>
+            <div class="brand-sub" id="resultSummary">0 results</div>
+          </div>
+        </section>
       </div>
-    </section>
+    </div>
 
     <!-- Cards View -->
     <section id="cardsView" class="jobs-grid"></section>
@@ -773,7 +845,13 @@
 
     <!-- Workspace 2: Funding Radar (Series A-C) -->
     <section id="wsFunding" class="hidden">
-      <section class="card filters-card">
+      <div class="collapsible-section" data-collapse-id="funding-filters">
+        <div class="section-bar">
+          <span class="section-bar-title">Funding Filters &amp; Search</span>
+          <button type="button" class="section-toggle-btn" aria-expanded="true" aria-controls="fundingFiltersBody">▾ Collapse</button>
+        </div>
+        <div id="fundingFiltersBody" class="section-body">
+          <section class="card filters-card">
         <div class="filters-row-3">
           <div class="search-wrap">
             <input type="search" id="fundingSearchInput" placeholder="Search startup, round, amount, CTech, Geektime, Globes..." />
@@ -798,6 +876,8 @@
           <div class="brand-sub" id="fundingSummary">0 signals</div>
         </div>
       </section>
+        </div>
+      </div>
       <section id="fundingGrid" class="jobs-grid"></section>
       <div id="fundingEmpty" class="card empty-state hidden">No funding signals match your filters. Run <code>python scripts/fetch_funding_radar.py</code> to refresh.</div>
     </section>
@@ -938,6 +1018,27 @@
       saveBookmarks();
       syncActionToD1(id);
       render();
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function formatDateDMY(input) {
+      if (!input) return "";
+      const s = String(input).trim();
+      const isoDate = s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (isoDate) return `${isoDate[3]}/${isoDate[2]}/${isoDate[1]}`;
+      const dt = new Date(s);
+      if (Number.isNaN(dt.getTime())) return s;
+      return `${pad2(dt.getDate())}/${pad2(dt.getMonth() + 1)}/${dt.getFullYear()}`;
+    }
+
+    function formatDateTime24(input) {
+      if (!input) return "";
+      const dt = new Date(input);
+      if (Number.isNaN(dt.getTime())) return String(input);
+      return `${pad2(dt.getDate())}/${pad2(dt.getMonth() + 1)}/${dt.getFullYear()} ${pad2(dt.getHours())}:${pad2(dt.getMinutes())}:${pad2(dt.getSeconds())}`;
     }
 
     function jobAgeBadge(updatedAt) {
@@ -1153,7 +1254,35 @@
       }
     }
 
+    function initCollapsibleSections() {
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem("fc_collapsed_sections") || "{}");
+      } catch {
+        saved = {};
+      }
+      $$(".collapsible-section").forEach((sec) => {
+        const id = sec.dataset.collapseId;
+        const btn = sec.querySelector(".section-toggle-btn");
+        const body = sec.querySelector(".section-body");
+        if (!id || !btn || !body) return;
+        const apply = (collapsed) => {
+          body.classList.toggle("collapsed", collapsed);
+          btn.setAttribute("aria-expanded", String(!collapsed));
+          btn.textContent = collapsed ? "▸ Expand" : "▾ Collapse";
+        };
+        apply(Boolean(saved[id]));
+        btn.addEventListener("click", () => {
+          const next = !body.classList.contains("collapsed");
+          apply(next);
+          saved[id] = next;
+          localStorage.setItem("fc_collapsed_sections", JSON.stringify(saved));
+        });
+      });
+    }
+
     async function boot() {
+      initCollapsibleSections();
       // Theme init
       const savedTheme = localStorage.getItem("fc_theme") || "dark";
       if (savedTheme === "light") document.documentElement.setAttribute("data-theme", "light");
@@ -1310,7 +1439,7 @@
             if (j.applied) state.appliedIds.add(j.id);
           });
         }
-        const gen = data.generatedAt ? new Date(data.generatedAt).toLocaleString() : "Live";
+        const gen = data.generatedAt ? formatDateTime24(data.generatedAt) : "Live";
         const storeLabel = state.useD1 ? "Cloudflare D1" : "Live ATS";
         $("#lastUpdatedText").textContent = `Verified ${state.jobs.length} ${storeLabel} postings · Updated ${gen}`;
         $("#kpiTotal").textContent = state.jobs.length;
@@ -1371,7 +1500,7 @@
           <div>
             <div class="job-head">
               <div>
-                <div class="job-company">${escapeHtml(r.source)} · ${escapeHtml(r.publishedAt)}</div>
+                <div class="job-company">${escapeHtml(r.source)} · ${escapeHtml(formatDateDMY(r.publishedAt))}</div>
                 <h3 class="job-title">${escapeHtml(r.company)}</h3>
               </div>
             </div>
