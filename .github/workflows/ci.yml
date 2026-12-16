@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality_and_security:
+    name: Quality, Security & Data Integrity
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Run Find Career CI Checks (Version, JSON, Secrets, Python, JS & Theme Parity)
+        run: python scripts/run_ci_checks.py
+
+  cloudflare_functions_build:
+    name: Cloudflare Pages Functions Build
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Syntax-check Cloudflare Pages Functions
+        run: |
+          for f in functions/api/*.js; do
+            node --check "$f"
+          done
+
+      - name: Build Cloudflare Pages Functions
+        run: npx --yes wrangler pages functions build functions --outdir /tmp/fc-functions-build
