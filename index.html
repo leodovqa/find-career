@@ -151,6 +151,10 @@
       flex-shrink: 0;
       flex-wrap: nowrap;
     }
+    #imoh-hamburger-slot:empty,
+    #imoh-back-slot:empty {
+      display: none;
+    }
     @media (max-width: 960px) {
       .topbar { padding: 8px 14px; gap: 8px; }
       .brand-sub { display: none; }
@@ -710,6 +714,7 @@
 <body>
   <header class="topbar">
     <div class="topbar-left">
+      <span id="imoh-hamburger-slot"></span>
       <div class="brand">
         <span class="brand-mark">FC</span>
         <div>
@@ -723,6 +728,7 @@
       <button type="button" class="tab active" id="viewCardsBtn">Grid Cards</button>
       <button type="button" class="tab" id="viewTableBtn">Data Table</button>
       <button type="button" id="themeToggleBtn" title="Toggle Dark/Light Theme">☀ Light</button>
+      <span id="imoh-back-slot"></span>
     </div>
   </header>
 
@@ -1521,6 +1527,37 @@
       `).join("");
     }
 
+    function isImohDevMode() {
+      const host = window.location.hostname.toLowerCase();
+      const path = window.location.pathname.toLowerCase();
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("mode") === "standalone") return false;
+      return (
+        params.get("mode") === "imoh" ||
+        path.startsWith("/find-career") ||
+        host === "imoh.localhost" ||
+        host === "imoh" ||
+        host === "localhost" ||
+        host === "127.0.0.1"
+      );
+    }
+
+    function initImohShell() {
+      if (!isImohDevMode()) return;
+      const backSlot = document.getElementById("imoh-back-slot");
+      if (backSlot) {
+        backSlot.innerHTML =
+          '<button type="button" class="imoh-back-btn" id="imoh-back-btn" title="Go Back">← Back</button>';
+      }
+      if (!document.getElementById("imoh-nav-script")) {
+        const s = document.createElement("script");
+        s.id = "imoh-nav-script";
+        s.src = "http://imoh.localhost/shared/imoh-nav.js";
+        document.head.appendChild(s);
+      }
+    }
+
+    initImohShell();
     boot();
   </script>
 </body>
