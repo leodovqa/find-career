@@ -1,0 +1,40 @@
+name: Deploy Cloudflare Pages
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy_pages:
+    name: Cloudflare Pages Preview (PR) / Prod (main)
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Deploy Cloudflare Pages Preview (PR) / Production (main)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN secret not set; skipping GitHub-triggered Wrangler Pages deploy."
+            exit 0
+          fi
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            npx --yes wrangler pages deploy . --project-name=find-career --branch="pr-${{ github.event.pull_request.number }}"
+          else
+            npx --yes wrangler pages deploy . --project-name=find-career --branch=main
+          fi

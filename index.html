@@ -538,6 +538,7 @@
     }
     .job-foot .btn-apply {
       margin-left: auto;
+      max-width: 100%;
     }
 
     /* Data Table */
@@ -649,12 +650,10 @@
     }
     .checklist-ul strong { color: var(--text); }
   </style>
-  <script src="http://imoh.localhost/shared/imoh-nav.js" defer></script>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-left">
-      <button class="imoh-hamburger" id="sidebar-toggle" type="button" aria-label="Open navigation menu" title="All IMOH Pages">☰</button>
       <div class="brand">
         <span class="brand-mark">FC</span>
         <div>
@@ -668,7 +667,6 @@
       <button type="button" class="tab active" id="viewCardsBtn">Grid Cards</button>
       <button type="button" class="tab" id="viewTableBtn">Data Table</button>
       <button type="button" id="themeToggleBtn" title="Toggle Dark/Light Theme">☀ Light</button>
-      <button type="button" class="imoh-back-btn" id="imoh-back-btn" title="Back to Dashboard">← Back</button>
     </div>
   </header>
 
