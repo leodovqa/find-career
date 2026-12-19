@@ -1923,7 +1923,27 @@
       return btoa(bin);
     }
 
+    async function extractPdfTextWithPdfJs(arrayBuffer) {
+      try {
+        const pdfjsLib = await import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs");
+        pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
+        const doc = await pdfjsLib.getDocument({ data: new Uint8Array(arrayBuffer) }).promise;
+        const pages = [];
+        for (let i = 1; i <= doc.numPages; i++) {
+          const page = await doc.getPage(i);
+          const content = await page.getTextContent();
+          const line = content.items.map((it) => it.str || "").join(" ");
+          if (line.trim()) pages.push(line.trim());
+        }
+        return pages.join("\n").replace(/\s+/g, " ").trim();
+      } catch {
+        return "";
+      }
+    }
+
     async function extractPdfTextClient(arrayBuffer) {
+      const pdfJsText = await extractPdfTextWithPdfJs(arrayBuffer);
+      if (pdfJsText && pdfJsText.length >= 40) return pdfJsText;
       if (typeof DecompressionStream === "undefined") return "";
       const bytes = new Uint8Array(arrayBuffer);
       const startMarker = new TextEncoder().encode("stream");
