@@ -248,6 +248,123 @@ export function scoreJobAgainstCv(job, profile) {
   };
 }
 
+async function inflateBytes(bytes, format) {
+  if (typeof DecompressionStream === "undefined") return null;
+  try {
+    const ds = new DecompressionStream(format);
+    const stream = new Blob([bytes]).stream().pipeThrough(ds);
+    const buf = await new Response(stream).arrayBuffer();
+    return new Uint8Array(buf);
+  } catch {
+    return null;
+  }
+}
+
+function base64ToBytes(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) {
+    bytes[i] = bin.charCodeAt(i);
+  }
+  return bytes;
+}
+
+function extractLiteralsFromPdfStream(text) {
+  const out = [];
+  // Match parenthesized PDF text literals (including escaped parens)
+  const litRe = /\(([^()\\]*(?:\\.[^()\\]*)*)\)/g;
+  let m;
+  while ((m = litRe.exec(text)) !== null) {
+    const clean = m[1]
+      .replace(/\\([()\\])/g, "$1")
+      .replace(/\\[rn]/g, " ")
+      .replace(/\\t/g, " ")
+      .trim();
+    if (clean && /[a-zA-Z0-9]/.test(clean)) {
+      out.push(clean);
+    }
+  }
+  return out;
+}
+
+function findBytesSeq(haystack, needle, from = 0) {
+  outer: for (let i = from; i <= haystack.length - needle.length; i++) {
+    for (let j = 0; j < needle.length; j++) {
+      if (haystack[i + j] !== needle[j]) continue outer;
+    }
+    return i;
+  }
+  return -1;
+}
+
+async function extractTextFromPdfBytesWorker(bytes) {
+  const startMarker = new TextEncoder().encode("stream");
+  const endMarker = new TextEncoder().encode("endstream");
+  const chunks = [];
+  let pos = 0;
+
+  while (pos < bytes.length) {
+    const sIdx = findBytesSeq(bytes, startMarker, pos);
+    if (sIdx === -1) break;
+    let dataStart = sIdx + startMarker.length;
+    if (bytes[dataStart] === 0x0d && bytes[dataStart + 1] === 0x0a) dataStart += 2;
+    else if (bytes[dataStart] === 0x0a || bytes[dataStart] === 0x0d) dataStart += 1;
+    else {
+      pos = dataStart;
+      continue;
+    }
+    const eIdx = findBytesSeq(bytes, endMarker, dataStart);
+    if (eIdx === -1) break;
+    let dataEnd = eIdx;
+    if (bytes[dataEnd - 1] === 0x0a) dataEnd--;
+    if (bytes[dataEnd - 1] === 0x0d) dataEnd--;
+
+    const rawBytes = bytes.subarray(dataStart, dataEnd);
+    let decodedBytes = await inflateBytes(rawBytes, "deflate");
+    if (!decodedBytes) decodedBytes = await inflateBytes(rawBytes, "deflate-raw");
+    const streamText = new TextDecoder("latin1").decode(decodedBytes || rawBytes);
+    const lits = extractLiteralsFromPdfStream(streamText);
+    if (lits.length > 0) chunks.push(...lits);
+    pos = eIdx + endMarker.length;
+  }
+
+  if (chunks.length > 0) {
+    return chunks.join(" ").replace(/\s+/g, " ").trim();
+  }
+  const latin = new TextDecoder("latin1").decode(bytes);
+  const fallback = latin.match(/[A-Za-z0-9+#./\-]{2,}/g) || [];
+  return fallback.filter((w) => !/^(obj|endobj|stream|endstream|xref|trailer|startxref)$/i.test(w)).slice(0, 4000).join(" ");
+}
+
+async function extractTextFromDocxBytesWorker(bytes) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  let offset = 0;
+  while (offset + 30 < bytes.length) {
+    if (view.getUint32(offset, true) !== 0x04034b50) break;
+    const compression = view.getUint16(offset + 8, true);
+    const compSize = view.getUint32(offset + 18, true);
+    const nameLen = view.getUint16(offset + 26, true);
+    const extraLen = view.getUint16(offset + 28, true);
+    const name = new TextDecoder().decode(bytes.slice(offset + 30, offset + 30 + nameLen));
+    const dataStart = offset + 30 + nameLen + extraLen;
+    const compData = bytes.slice(dataStart, dataStart + compSize);
+    if (name === "word/document.xml") {
+      let xmlText = "";
+      if (compression === 0) {
+        xmlText = new TextDecoder().decode(compData);
+      } else if (compression === 8) {
+        const inflated = await inflateBytes(compData, "deflate-raw");
+        if (inflated) xmlText = new TextDecoder().decode(inflated);
+      }
+      if (xmlText) {
+        return xmlText.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+      }
+    }
+    offset = dataStart + compSize;
+  }
+  return "";
+}
+
 export async function onRequestPost({ request, env, data }) {
   if (!env.DB) {
     return Response.json({ error: "D1 database not bound" }, { status: 503 });
@@ -260,7 +377,24 @@ export async function onRequestPost({ request, env, data }) {
     return Response.json({ error: "Invalid JSON payload" }, { status: 400 });
   }
 
-  const cvText = String(body.cvText || "").trim();
+  let cvText = String(body.cvText || "").trim();
+  const fileBase64 = String(body.fileBase64 || "").trim();
+  const fileName = String(body.fileName || "").trim();
+  const fileNameLower = fileName.toLowerCase();
+
+  if (fileBase64) {
+    const rawBytes = base64ToBytes(fileBase64);
+    if (fileNameLower.endsWith(".docx")) {
+      const docxText = await extractTextFromDocxBytesWorker(rawBytes);
+      if (docxText) cvText = docxText;
+    } else if (fileNameLower.endsWith(".pdf")) {
+      const pdfText = await extractTextFromPdfBytesWorker(rawBytes);
+      if (pdfText) cvText = pdfText;
+    } else if (!cvText) {
+      cvText = new TextDecoder("utf-8", { fatal: false }).decode(rawBytes);
+    }
+  }
+
   const customRoles = Array.isArray(body.roles) ? body.roles.map((r) => String(r).trim()).filter(Boolean) : null;
   const customSkills = Array.isArray(body.skills) ? body.skills.map((s) => String(s).trim()).filter(Boolean) : null;
   const customKnowledge = Array.isArray(body.knowledge) ? body.knowledge.map((k) => String(k).trim()).filter(Boolean) : null;
@@ -348,7 +482,9 @@ export async function onRequestPost({ request, env, data }) {
   return Response.json({
     ok: true,
     source: "d1-cv-flow",
+    extractedText: cvText.slice(0, 120000),
     extracted,
+    savedAt: new Date().toISOString(),
     totalCount: scored.length,
     highCount: scored.filter((j) => j.matchTier === "HIGH").length,
     mediumCount: scored.filter((j) => j.matchTier === "MEDIUM").length,
