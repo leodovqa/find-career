@@ -7,8 +7,10 @@ services:
     ports:
       - "8791:80"
     volumes:
-      - ./index.html:/usr/share/nginx/html/index.html:ro
-      - ./data:/usr/share/nginx/html/data:ro
+      - ./index.html:/app/index.html:ro
+      - ./scripts:/app/scripts:ro
+      - ./schema.sql:/app/schema.sql:ro
+      - ./data:/app/data
     restart: unless-stopped
 
   fetcher:
