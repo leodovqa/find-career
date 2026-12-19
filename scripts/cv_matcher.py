@@ -31,18 +31,18 @@ SKILL_CATALOG: list[str] = [
     # QA & Automation
     "Playwright", "Cypress", "Selenium", "Puppeteer", "WebdriverIO", "Appium", "XCUITest", "Espresso", "Detox",
     "Pytest", "Jest", "Vitest", "Mocha", "JUnit", "TestNG", "NUnit", "Robot Framework", "Cucumber", "BDD", "TDD",
-    "Postman", "Newman", "REST Assured", "k6", "JMeter", "Locust", "Gatling", "Allure", "TestRail", "Xray", "Jira",
+    "Postman", "Newman", "REST Assured", "k6", "JMeter", "Locust", "Gatling", "Allure", "TestRail", "Xray", "Zephyr", "Jira", "Behave", "BrowserStack", "Katalon",
     "API Testing", "E2E Testing", "Integration Testing", "Unit Testing", "Performance Testing", "Security Testing",
     "Visual Regression", "Accessibility Testing", "Mobile QA", "Regression Testing", "Smoke Testing", "Contract Testing",
     # AI / LLM / Data
     "AI", "LLM", "GenAI", "RAG", "AI Agents", "Evals", "LLM Evals", "Prompt Engineering", "Fine-Tuning", "Embeddings",
-    "Vector Databases", "LangChain", "LangGraph", "OpenAI", "Anthropic", "Gemini", "Ollama", "HuggingFace",
+    "Vector Databases", "LangChain", "LangGraph", "OpenAI", "Anthropic", "Gemini", "Claude Code", "Claude CLI", "Ollama", "HuggingFace",
     "PyTorch", "TensorFlow", "Machine Learning", "NLP", "Data Science", "Pandas",
     # DevOps / Cloud / Infra
     "CI/CD", "GitHub Actions", "GitLab CI", "Jenkins", "CircleCI", "Azure DevOps",
     "Docker", "Kubernetes", "Helm", "Terraform", "Ansible", "Linux", "Nginx",
-    "AWS", "GCP", "Azure", "Cloudflare", "Cloudflare Workers", "Git",
-    "Prometheus", "Grafana", "Datadog", "Sentry",
+    "AWS", "GCP", "Azure", "Cloudflare", "Cloudflare Workers", "Git", "DynamoDB", "Athena", "Firebase", "Firestore",
+    "Prometheus", "Grafana", "Datadog", "Sentry", "Splunk", "Heap", "Embrace", "Crashlytics",
     # Web / Backend / DB
     "React", "Next.js", "Vue", "Angular", "Node.js", "Express", "FastAPI", "Django", "Flask", "Spring Boot",
     "REST API", "GraphQL", "gRPC", "WebSockets", "PostgreSQL", "MySQL", "MongoDB", "Redis", "SQLite", "Kafka",
@@ -148,7 +148,7 @@ def _estimate_years_experience(text: str) -> int | None:
         return max(years_mentions)
     # Inspect year ranges like 2017 - 2025 or 2018 - Present
     cur_year = datetime.now(timezone.utc).year
-    spans = re.findall(r"\b(20\d{2}|199\d)\s*[-–—to]+\s*(20\d{2}|present|current|now)\b", text, re.I)
+    spans = re.findall(r"(?:\b\d{1,2}/)?(20\d{2}|199\d)\s*[-–—to]+\s*(?:\b\d{1,2}/)?(20\d{2}|present|current|now)\b", text, re.I)
     if spans:
         starts = [int(s[0]) for s in spans]
         ends = [cur_year if s[1].lower() in {"present", "current", "now"} else int(s[1]) for s in spans]

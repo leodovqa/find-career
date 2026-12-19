@@ -14,16 +14,16 @@ const SKILL_CATALOG = [
   "TypeScript", "JavaScript", "Python", "Java", "C#", ".NET", "Go", "Rust", "Ruby", "PHP", "Bash", "PowerShell", "SQL", "HTML", "CSS",
   "Playwright", "Cypress", "Selenium", "Puppeteer", "WebdriverIO", "Appium", "XCUITest", "Espresso", "Detox",
   "Pytest", "Jest", "Vitest", "Mocha", "JUnit", "TestNG", "NUnit", "Robot Framework", "Cucumber", "BDD", "TDD",
-  "Postman", "Newman", "REST Assured", "k6", "JMeter", "Locust", "Gatling", "Allure", "TestRail", "Xray", "Jira",
+  "Postman", "Newman", "REST Assured", "k6", "JMeter", "Locust", "Gatling", "Allure", "TestRail", "Xray", "Zephyr", "Jira", "Behave", "BrowserStack", "Katalon",
   "API Testing", "E2E Testing", "Integration Testing", "Unit Testing", "Performance Testing", "Security Testing",
   "Visual Regression", "Accessibility Testing", "Mobile QA", "Regression Testing", "Smoke Testing", "Contract Testing",
   "AI", "LLM", "GenAI", "RAG", "AI Agents", "Evals", "LLM Evals", "Prompt Engineering", "Fine-Tuning", "Embeddings",
-  "Vector Databases", "LangChain", "LangGraph", "OpenAI", "Anthropic", "Gemini", "Ollama", "HuggingFace",
+  "Vector Databases", "LangChain", "LangGraph", "OpenAI", "Anthropic", "Gemini", "Claude Code", "Claude CLI", "Ollama", "HuggingFace",
   "PyTorch", "TensorFlow", "Machine Learning", "NLP", "Data Science", "Pandas",
   "CI/CD", "GitHub Actions", "GitLab CI", "Jenkins", "CircleCI", "Azure DevOps",
   "Docker", "Kubernetes", "Helm", "Terraform", "Ansible", "Linux", "Nginx",
-  "AWS", "GCP", "Azure", "Cloudflare", "Cloudflare Workers", "Git",
-  "Prometheus", "Grafana", "Datadog", "Sentry",
+  "AWS", "GCP", "Azure", "Cloudflare", "Cloudflare Workers", "Git", "DynamoDB", "Athena", "Firebase", "Firestore",
+  "Prometheus", "Grafana", "Datadog", "Sentry", "Splunk", "Heap", "Embrace", "Crashlytics",
   "React", "Next.js", "Vue", "Angular", "Svelte", "Node.js", "Express", "FastAPI", "Django", "Flask", "Spring Boot",
   "REST API", "GraphQL", "gRPC", "WebSockets", "PostgreSQL", "MySQL", "MongoDB", "Redis", "SQLite", "Kafka",
 ];
@@ -55,15 +55,16 @@ function estimateYearsExperience(text) {
   const m = text.match(/\b(\d{1,2})\s*\+?\s*(?:years|yrs)\s+(?:of\s+)?(?:experience|exp|in\s+qa|in\s+software|in\s+automation|working)\b/i);
   if (m) return Number(m[1]);
   const curYear = new Date().getUTCFullYear();
-  const spans = [...text.matchAll(/\b(20\d{2}|199\d)\s*[-–—to]+\s*(20\d{2}|present|current|now)\b/gi)];
+  const spans = [...text.matchAll(/(?:\b\d{1,2}\/)?(20\d{2}|199\d)\s*[-–—to]+\s*(?:\b\d{1,2}\/)?(20\d{2}|present|current|now)\b/gi)];
   if (spans.length > 0) {
     const starts = spans.map((s) => Number(s[1]));
     const ends = spans.map((s) => (/present|current|now/i.test(s[2]) ? curYear : Number(s[2])));
-    const total = Math.max(...ends) - Math.min(...starts);
+    const total = Math.max(...ends) - minOrFirst(starts);
     if (total >= 0 && total <= 45) return total;
   }
   return null;
 }
+function minOrFirst(arr) { return Math.min(...arr); }
 
 function detectSeniority(text, roles) {
   const rolesText = (roles || []).join(" ").toLowerCase();
