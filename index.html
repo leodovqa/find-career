@@ -1209,8 +1209,11 @@
       </section>
 
       <section id="cvExtractedPanel" class="card hidden" style="margin-bottom: 16px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-          <h3 style="margin:0; font-size:15px;">Extracted CV Profile</h3>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <h3 style="margin:0; font-size:15px;">Extracted CV Profile</h3>
+            <button type="button" class="section-toggle-btn" id="cvToggleProfileBtn" aria-expanded="true" aria-controls="cvExtractedBody">▾ Collapse</button>
+          </div>
           <label style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--muted);">
             <span>Seniority:</span>
             <select id="cvSenioritySelect" aria-label="Candidate Seniority" style="padding:5px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:12px; font-weight:600; cursor:pointer;">
@@ -1222,6 +1225,7 @@
             </select>
           </label>
         </div>
+        <div id="cvExtractedBody" style="margin-top: 12px;">
         <div style="margin-bottom: 10px;">
           <div class="brand-sub">Target Roles</div>
           <div id="cvRolesChips" class="cv-chips"></div>
@@ -1240,6 +1244,7 @@
           <input id="cvDatasetNameInput" type="text" placeholder="Dataset name (e.g. Leo CV)..." style="padding:7px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:13px; min-width:190px;" />
           <button type="button" class="link-btn btn-primary" id="cvSaveDatasetBtn">Save CV Dataset</button>
           <span class="brand-sub" id="cvSearchSummary" style="margin-left:auto;"></span>
+        </div>
         </div>
       </section>
 
@@ -1879,7 +1884,17 @@
       knowledge: [],
       seniority: "Senior",
       jobs: [],
+      hasSavedDataset: false,
     };
+
+    function setCvProfileCollapsed(collapsed) {
+      const body = $("#cvExtractedBody");
+      const btn = $("#cvToggleProfileBtn");
+      if (!body || !btn) return;
+      body.classList.toggle("hidden", collapsed);
+      btn.setAttribute("aria-expanded", String(!collapsed));
+      btn.textContent = collapsed ? "▸ Expand" : "▾ Collapse";
+    }
 
     async function extractDocxTextClient(arrayBuffer) {
       const bytes = new Uint8Array(arrayBuffer);
@@ -2097,9 +2112,11 @@
     function renderSavedBanner(profile) {
       const banner = $("#cvSavedBanner");
       if (!profile || (!profile.skills?.length && !profile.roles?.length)) {
+        cvState.hasSavedDataset = false;
         banner.classList.add("hidden");
         return;
       }
+      cvState.hasSavedDataset = true;
       const name = profile.name || cvState.name || "Primary CV";
       const updated = profile.updatedAt ? formatDateTime24(profile.updatedAt) : "Just now";
       $("#cvSavedName").textContent = name;
@@ -2135,6 +2152,7 @@
         cvState.jobs = data.jobs || [];
 
         $("#cvExtractedPanel").classList.remove("hidden");
+        setCvProfileCollapsed(false);
         $("#cvSenioritySelect").value = cvState.seniority;
         $("#cvSearchSummary").textContent = `HIGH: ${data.highCount} · MED: ${data.mediumCount} · Total: ${data.totalCount} (Dataset Saved)`;
         $("#cvStatusPill").textContent = `Matched ${data.highCount} HIGH / ${data.mediumCount} MED`;
@@ -2154,14 +2172,44 @@
       }
     }
 
+    let confirmModalAction = null;
+    function openConfirmModal({ title, body, confirmLabel, danger = true, onConfirm }) {
+      $("#confirmModalTitle").textContent = title;
+      $("#confirmModalBody").textContent = body;
+      const btn = $("#confirmModalConfirmBtn");
+      btn.textContent = confirmLabel;
+      btn.classList.toggle("btn-danger", danger);
+      btn.classList.toggle("btn-primary", !danger);
+      confirmModalAction = onConfirm;
+      $("#confirmModal").classList.remove("hidden");
+    }
+
     function initCvSection() {
       const dz = $("#cvDropzone");
       const input = $("#cvFileInput");
-      dz.addEventListener("click", () => input.click());
+      const requestNewUpload = (fileOrNull) => {
+        if (!cvState.hasSavedDataset) {
+          if (fileOrNull) handleCvFile(fileOrNull);
+          else input.click();
+          return;
+        }
+        openConfirmModal({
+          title: "Replace Saved CV Dataset?",
+          body: `You already have a saved CV dataset ("${cvState.name}"). Only one dataset can be active at a time — uploading a new CV will replace it. Continue?`,
+          confirmLabel: "Replace & Upload",
+          danger: true,
+          onConfirm: async () => {
+            if (fileOrNull) await handleCvFile(fileOrNull);
+            else input.click();
+          },
+        });
+      };
+
+      dz.addEventListener("click", () => requestNewUpload(null));
       dz.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          input.click();
+          requestNewUpload(null);
         }
       });
       dz.addEventListener("dragover", (e) => {
@@ -2172,10 +2220,14 @@
       dz.addEventListener("drop", (e) => {
         e.preventDefault();
         dz.classList.remove("dragover");
-        if (e.dataTransfer?.files?.[0]) handleCvFile(e.dataTransfer.files[0]);
+        if (e.dataTransfer?.files?.[0]) requestNewUpload(e.dataTransfer.files[0]);
       });
       input.addEventListener("change", (e) => {
         if (e.target.files?.[0]) handleCvFile(e.target.files[0]);
+      });
+      $("#cvToggleProfileBtn").addEventListener("click", () => {
+        const isCollapsed = $("#cvExtractedBody").classList.contains("hidden");
+        setCvProfileCollapsed(!isCollapsed);
       });
       $("#cvRunSearchBtn").addEventListener("click", () => {
         const text = $("#cvRawText").value.trim();
@@ -2206,32 +2258,43 @@
       $("#cvClearBtn").addEventListener("click", clearSavedCvDataset);
 
       $("#cvDeleteDatasetBtn").addEventListener("click", () => {
-        $("#confirmModalBody").textContent = `Are you sure you want to delete "${cvState.name}"? This will remove it from your account and clear CV Match scores.`;
-        $("#confirmModal").classList.remove("hidden");
+        openConfirmModal({
+          title: "Delete Saved CV Dataset?",
+          body: `Are you sure you want to delete "${cvState.name}"? This will remove it from your account and clear CV Match scores.`,
+          confirmLabel: "Delete Dataset",
+          danger: true,
+          onConfirm: clearSavedCvDataset,
+        });
       });
       $("#confirmModalCancelBtn").addEventListener("click", () => {
+        confirmModalAction = null;
         $("#confirmModal").classList.add("hidden");
       });
       $("#confirmModalCloseBtn").addEventListener("click", () => {
+        confirmModalAction = null;
         $("#confirmModal").classList.add("hidden");
       });
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && !$("#confirmModal").classList.contains("hidden")) {
+          confirmModalAction = null;
           $("#confirmModal").classList.add("hidden");
         }
       });
       $("#confirmModal").addEventListener("click", (e) => {
-        if (e.target === $("#confirmModal")) $("#confirmModal").classList.add("hidden");
+        if (e.target === $("#confirmModal")) {
+          confirmModalAction = null;
+          $("#confirmModal").classList.add("hidden");
+        }
       });
       $("#confirmModalConfirmBtn").addEventListener("click", async () => {
         const btn = $("#confirmModalConfirmBtn");
+        const fn = confirmModalAction;
+        confirmModalAction = null;
         btn.disabled = true;
-        btn.textContent = "Deleting...";
         try {
-          await clearSavedCvDataset();
+          if (fn) await fn();
         } finally {
           btn.disabled = false;
-          btn.textContent = "Delete Dataset";
           $("#confirmModal").classList.add("hidden");
         }
       });
@@ -2279,6 +2342,7 @@
             seniority: cvState.seniority,
             updatedAt: data.updatedAt || new Date().toISOString(),
           });
+          setCvProfileCollapsed(true);
           const banner = $("#cvSavedBanner");
           banner.classList.remove("cv-saved-highlight");
           void banner.offsetWidth;
@@ -2311,6 +2375,7 @@
         if (data.profile.rawText) $("#cvRawText").value = data.profile.rawText;
         if (cvState.skills.length || cvState.roles.length) {
           $("#cvExtractedPanel").classList.remove("hidden");
+          setCvProfileCollapsed(true);
           $("#cvSenioritySelect").value = cvState.seniority;
           $("#cvStatusPill").textContent = `Loaded Saved Dataset (${cvState.skills.length} skills)`;
           renderSavedBanner(data.profile);
