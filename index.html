@@ -1210,20 +1210,20 @@
 
       <section id="cvExtractedPanel" class="card hidden" style="margin-bottom: 16px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div style="display:flex; align-items:center; gap:10px;">
-            <h3 style="margin:0; font-size:15px;">Extracted CV Profile</h3>
+          <h3 style="margin:0; font-size:15px;">Extracted CV Profile</h3>
+          <div style="display:inline-flex; align-items:center; gap:10px; flex-wrap:wrap; margin-left:auto;">
+            <label style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--muted);">
+              <span>Seniority:</span>
+              <select id="cvSenioritySelect" aria-label="Candidate Seniority" style="padding:5px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:12px; font-weight:600; cursor:pointer;">
+                <option value="Junior">Junior</option>
+                <option value="Mid-Level">Mid-Level</option>
+                <option value="Senior">Senior</option>
+                <option value="Lead">Team Lead</option>
+                <option value="Lead / Principal">Principal / Staff</option>
+              </select>
+            </label>
             <button type="button" class="section-toggle-btn" id="cvToggleProfileBtn" aria-expanded="true" aria-controls="cvExtractedBody">▾ Collapse</button>
           </div>
-          <label style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--muted);">
-            <span>Seniority:</span>
-            <select id="cvSenioritySelect" aria-label="Candidate Seniority" style="padding:5px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:12px; font-weight:600; cursor:pointer;">
-              <option value="Junior">Junior</option>
-              <option value="Mid-Level">Mid-Level</option>
-              <option value="Senior">Senior</option>
-              <option value="Lead">Team Lead</option>
-              <option value="Lead / Principal">Principal / Staff</option>
-            </select>
-          </label>
         </div>
         <div id="cvExtractedBody" style="margin-top: 12px;">
         <div style="margin-bottom: 10px;">
