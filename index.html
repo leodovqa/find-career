@@ -709,10 +709,216 @@
     .collapsible-section .filters-card {
       margin-bottom: 0;
     }
+
+    /* Login Gate (Default Page) */
+    .login-gate {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(217, 119, 87, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(34, 211, 238, 0.1), transparent 45%),
+        var(--bg);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .login-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .login-notice {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(217, 119, 87, 0.12);
+      border: 1px solid rgba(217, 119, 87, 0.35);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      letter-spacing: 0.02em;
+    }
+    .login-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .login-field label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .login-field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+    }
+    .login-field input:focus {
+      border-color: var(--accent);
+    }
+    .login-error {
+      color: #f87171;
+      font-size: 12px;
+      min-height: 18px;
+      margin-bottom: 10px;
+    }
+    .login-submit {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+    .login-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    /* CV Upload & Match Section */
+    .cv-dropzone {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 24px;
+      text-align: center;
+      background: var(--surface-2);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .cv-dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(217, 119, 87, 0.08);
+    }
+    .cv-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .cv-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .cv-chip button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 13px;
+      line-height: 1;
+      padding: 0;
+    }
+    .cv-chip button:hover {
+      color: #f87171;
+    }
+    .cv-saved-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      border-left: 3px solid var(--accent);
+      transition: box-shadow 0.3s ease, border-color 0.3s ease;
+    }
+    @keyframes cvSavedPulse {
+      0% { box-shadow: 0 0 0 0 rgba(217, 119, 87, 0.55); transform: translateY(0); }
+      35% { box-shadow: 0 0 0 8px rgba(217, 119, 87, 0.25); transform: translateY(-2px); }
+      100% { box-shadow: 0 0 0 0 rgba(217, 119, 87, 0); transform: translateY(0); }
+    }
+    .cv-saved-highlight {
+      animation: cvSavedPulse 1.4s ease-out;
+      border-color: var(--accent) !important;
+    }
+    .btn-danger {
+      background: rgba(248, 113, 113, 0.14) !important;
+      border-color: rgba(248, 113, 113, 0.45) !important;
+      color: #f87171 !important;
+    }
+    .btn-danger:hover {
+      background: rgba(248, 113, 113, 0.24) !important;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.hidden {
+      display: none !important;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
   </style>
 </head>
 <body>
-  <header class="topbar">
+  <section id="loginGate" class="login-gate">
+    <div class="login-card">
+      <div class="login-header">
+        <span class="brand-mark">FC</span>
+        <div>
+          <div class="brand-title">Find Career</div>
+          <div class="brand-sub">Private Career &amp; CV Intelligence Hub</div>
+        </div>
+      </div>
+      <div class="login-notice">ONLY eligible users can use this app.</div>
+      <form id="loginForm" autocomplete="on">
+        <div class="login-field">
+          <label for="loginUsername">Username</label>
+          <input id="loginUsername" name="username" type="text" autocomplete="username" required />
+        </div>
+        <div class="login-field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required />
+        </div>
+        <div id="loginError" class="login-error" role="alert"></div>
+        <button id="loginSubmitBtn" type="submit" class="login-submit">Sign In</button>
+      </form>
+    </div>
+  </section>
+
+  <header class="topbar hidden" id="appTopbar">
     <div class="topbar-left">
       <span id="imoh-hamburger-slot"></span>
       <div class="brand">
@@ -728,15 +934,18 @@
       <button type="button" class="tab active" id="viewCardsBtn">Grid Cards</button>
       <button type="button" class="tab" id="viewTableBtn">Data Table</button>
       <button type="button" id="themeToggleBtn" title="Toggle Dark/Light Theme">☀ Light</button>
+      <span class="pill" id="authUserBadge"></span>
+      <button type="button" class="tab" id="logoutBtn" title="Sign Out">Sign Out</button>
       <span id="imoh-back-slot"></span>
     </div>
   </header>
 
-  <main class="container">
+  <main class="container hidden" id="appMain">
     <!-- Workspace Switcher -->
     <nav class="workspace-tabs" aria-label="Workspaces">
       <button type="button" class="workspace-tab active" data-ws="jobs" id="wsTabJobs">Verified Jobs</button>
       <button type="button" class="workspace-tab" data-ws="funding" id="wsTabFunding">Funding Radar (Series A-C)</button>
+      <button type="button" class="workspace-tab" data-ws="cv" id="wsTabCv">CV Upload &amp; Match</button>
       <button type="button" class="workspace-tab" data-ws="radar" id="wsTabRadar">Search Radar &amp; Hygiene</button>
     </nav>
 
@@ -959,7 +1168,101 @@
         </ul>
       </section>
     </section>
+
+    <!-- Workspace 4: CV Upload & Job Search -->
+    <section id="wsCv" class="hidden">
+      <section id="cvSavedBanner" class="card cv-saved-banner hidden">
+        <div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="pill ok">Saved Dataset</span>
+            <strong id="cvSavedName">Primary CV</strong>
+          </div>
+          <div class="brand-sub" id="cvSavedMeta" style="margin-top:4px;"></div>
+        </div>
+        <button type="button" class="link-btn btn-danger" id="cvDeleteDatasetBtn">Delete Saved Dataset</button>
+      </section>
+
+      <section class="card" style="margin-bottom: 16px;">
+        <div class="section-head" style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:12px;">
+          <div>
+            <h2 style="margin:0; font-size:18px;">Upload CV &amp; Search Matching Jobs</h2>
+            <p class="brand-sub" style="margin:4px 0 0;">Extracts your target roles, skills, and seniority, then runs the established ATS job search &amp; scoring flows.</p>
+          </div>
+          <span class="pill accent" id="cvStatusPill">Ready for CV</span>
+        </div>
+
+        <div id="cvDropzone" class="cv-dropzone" tabindex="0" role="button" aria-label="Upload CV file">
+          <input id="cvFileInput" type="file" accept=".pdf,.docx,.txt,.md" class="hidden" />
+          <div style="font-weight:700; margin-bottom:4px;">Drop your CV here or click to browse</div>
+          <div class="brand-sub">Supports PDF, DOCX, TXT, and Markdown</div>
+        </div>
+
+        <div style="margin-top: 12px;">
+          <label for="cvRawText" class="brand-sub" style="display:block; margin-bottom:6px;">Or paste CV text / edit extracted content:</label>
+          <textarea id="cvRawText" rows="4" placeholder="Paste CV text here (or upload a file above)..." style="width:100%; padding:10px; border-radius:10px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-family:inherit; resize:vertical;"></textarea>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px;">
+          <button type="button" class="link-btn btn-primary" id="cvRunSearchBtn">Extract &amp; Search Jobs</button>
+          <button type="button" class="link-btn" id="cvClearBtn">Clear CV</button>
+        </div>
+      </section>
+
+      <section id="cvExtractedPanel" class="card hidden" style="margin-bottom: 16px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+          <h3 style="margin:0; font-size:15px;">Extracted CV Profile</h3>
+          <label style="display:inline-flex; align-items:center; gap:8px; font-size:12px; color:var(--muted);">
+            <span>Seniority:</span>
+            <select id="cvSenioritySelect" aria-label="Candidate Seniority" style="padding:5px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:12px; font-weight:600; cursor:pointer;">
+              <option value="Junior">Junior</option>
+              <option value="Mid-Level">Mid-Level</option>
+              <option value="Senior">Senior</option>
+              <option value="Lead">Team Lead</option>
+              <option value="Lead / Principal">Principal / Staff</option>
+            </select>
+          </label>
+        </div>
+        <div style="margin-bottom: 10px;">
+          <div class="brand-sub">Target Roles</div>
+          <div id="cvRolesChips" class="cv-chips"></div>
+        </div>
+        <div style="margin-bottom: 10px;">
+          <div class="brand-sub">Extracted Skills (used for role-agnostic matching)</div>
+          <div id="cvSkillsChips" class="cv-chips"></div>
+        </div>
+        <div style="margin-bottom: 12px;">
+          <div class="brand-sub">Domain &amp; Architecture Knowledge</div>
+          <div id="cvKnowledgeChips" class="cv-chips"></div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <input id="cvAddSkillInput" type="text" placeholder="Add skill or role (e.g. Kubernetes)..." style="padding:7px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:13px;" />
+          <button type="button" class="link-btn" id="cvAddSkillBtn">+ Add Skill &amp; Re-Search</button>
+          <input id="cvDatasetNameInput" type="text" placeholder="Dataset name (e.g. Leo CV)..." style="padding:7px 10px; border-radius:8px; border:1px solid var(--border); background:var(--surface-2); color:var(--text); font-size:13px; min-width:190px;" />
+          <button type="button" class="link-btn btn-primary" id="cvSaveDatasetBtn">Save CV Dataset</button>
+          <span class="brand-sub" id="cvSearchSummary" style="margin-left:auto;"></span>
+        </div>
+      </section>
+
+      <section id="cvResultsGrid" class="jobs-grid"></section>
+      <div id="cvEmptyState" class="card empty hidden" style="padding:24px; text-align:center;">Upload a CV or paste CV text above to find matching jobs.</div>
+    </section>
   </main>
+
+  <div id="confirmModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px;">
+        <h3 id="confirmModalTitle" style="margin:0; font-size:16px;">Delete Saved CV Dataset?</h3>
+        <button type="button" id="confirmModalCloseBtn" aria-label="Close modal" style="background:none; border:none; color:var(--muted); font-size:18px; line-height:1; padding:2px 6px; cursor:pointer;">×</button>
+      </div>
+      <p id="confirmModalBody" class="brand-sub" style="margin:0 0 18px; line-height:1.5;">
+        This will permanently remove your saved CV dataset and clear CV Match scores from Verified Jobs.
+      </p>
+      <div style="display:flex; justify-content:center; gap:10px;">
+        <button type="button" class="link-btn" id="confirmModalCancelBtn">Cancel</button>
+        <button type="button" class="link-btn btn-danger" id="confirmModalConfirmBtn">Delete Dataset</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const state = {
@@ -987,6 +1290,11 @@
     const $ = (sel) => document.querySelector(sel);
     const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
+    function apiUrl(path) {
+      const prefix = window.location.pathname.startsWith("/find-career") ? "/find-career" : "";
+      return `${prefix}${path}`;
+    }
+
     function saveApplied() {
       localStorage.setItem("fc_applied_ids", JSON.stringify([...state.appliedIds]));
       $("#kpiApplied").textContent = state.appliedIds.size;
@@ -999,7 +1307,7 @@
 
     function syncActionToD1(id) {
       if (!state.useD1) return;
-      fetch("/api/action", {
+      fetch(apiUrl("/api/action"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -1140,7 +1448,13 @@
       const tier = (j.matchTier || (score >= 75 ? "HIGH" : score >= 50 ? "MEDIUM" : "LOW")).toUpperCase();
       const cls = tier === "HIGH" ? "high" : tier === "MEDIUM" ? "medium" : "low";
       const label = tier === "HIGH" ? `HIGH · ${score}` : tier === "MEDIUM" ? `MED · ${score}` : `LOW · ${score}`;
-      return `<span class="match-badge ${cls}" title="Profile Match Score">${label}</span>`;
+      const hcBadge = `<span class="match-badge ${cls}" title="Hardcoded Profile Match Score">Hardcoded: ${label}</span>`;
+      if (j.cvMatchScore == null) return hcBadge;
+      const cvScore = Number(j.cvMatchScore || 0);
+      const cvTier = (j.cvMatchTier || (cvScore >= 70 ? "HIGH" : cvScore >= 45 ? "MEDIUM" : "LOW")).toUpperCase();
+      const cvCls = cvTier === "HIGH" ? "high" : cvTier === "MEDIUM" ? "medium" : "low";
+      const cvLabel = cvTier === "HIGH" ? `HIGH · ${cvScore}` : cvTier === "MEDIUM" ? `MED · ${cvScore}` : `LOW · ${cvScore}`;
+      return `<div style="display:flex; gap:5px; flex-wrap:wrap; justify-content:flex-end;">${hcBadge}<span class="match-badge ${cvCls}" title="${escapeHtml(j.cvFitSummary || "CV Dataset Match Score")}">CV: ${cvLabel}</span></div>`;
     }
 
     function filteredJobs() {
@@ -1352,6 +1666,7 @@
           $$(".workspace-tab").forEach((b) => b.classList.toggle("active", b === btn));
           $("#wsJobs").classList.toggle("hidden", state.workspace !== "jobs");
           $("#wsFunding").classList.toggle("hidden", state.workspace !== "funding");
+          $("#wsCv").classList.toggle("hidden", state.workspace !== "cv");
           $("#wsRadar").classList.toggle("hidden", state.workspace !== "radar");
         });
       });
@@ -1426,7 +1741,7 @@
       try {
         let data = null;
         try {
-          const apiRes = await fetch("/api/jobs", { cache: "no-store" });
+          const apiRes = await fetch(apiUrl("/api/jobs"), { cache: "no-store" });
           if (apiRes.ok) {
             data = await apiRes.json();
             state.useD1 = true;
@@ -1465,7 +1780,7 @@
       try {
         let fData = null;
         if (state.useD1) {
-          const fApi = await fetch("/api/funding", { cache: "no-store" });
+          const fApi = await fetch(apiUrl("/api/funding"), { cache: "no-store" });
           if (fApi.ok) fData = await fApi.json();
         }
         if (!fData) {
@@ -1557,8 +1872,450 @@
       }
     }
 
-    initImohShell();
-    boot();
+    const cvState = {
+      name: "Primary CV",
+      roles: [],
+      skills: [],
+      knowledge: [],
+      seniority: "Senior",
+      jobs: [],
+    };
+
+    async function extractDocxTextClient(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const view = new DataView(arrayBuffer);
+      // Locate End of Central Directory or scan Local File Headers for word/document.xml
+      let offset = 0;
+      while (offset + 30 < bytes.length) {
+        if (view.getUint32(offset, true) !== 0x04034b50) break;
+        const compression = view.getUint16(offset + 8, true);
+        const compSize = view.getUint32(offset + 18, true);
+        const nameLen = view.getUint16(offset + 26, true);
+        const extraLen = view.getUint16(offset + 28, true);
+        const name = new TextDecoder().decode(bytes.slice(offset + 30, offset + 30 + nameLen));
+        const dataStart = offset + 30 + nameLen + extraLen;
+        const compData = bytes.slice(dataStart, dataStart + compSize);
+        if (name === "word/document.xml") {
+          let xmlText = "";
+          if (compression === 0) {
+            xmlText = new TextDecoder().decode(compData);
+          } else if (compression === 8 && typeof DecompressionStream !== "undefined") {
+            const ds = new DecompressionStream("deflate-raw");
+            const stream = new Blob([compData]).stream().pipeThrough(ds);
+            xmlText = await new Response(stream).text();
+          }
+          if (xmlText) {
+            return xmlText.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+          }
+        }
+        offset = dataStart + compSize;
+      }
+      return "";
+    }
+
+    function arrayBufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let bin = "";
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk) {
+        bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+      }
+      return btoa(bin);
+    }
+
+    async function handleCvFile(file) {
+      if (!file) return;
+      cvState.name = file.name;
+      $("#cvStatusPill").textContent = `Reading ${file.name}...`;
+      const name = file.name.toLowerCase();
+      if (name.endsWith(".txt") || name.endsWith(".md")) {
+        $("#cvRawText").value = await file.text();
+        await runCvSearch({ cvText: $("#cvRawText").value, fileName: file.name });
+        return;
+      }
+      const buf = await file.arrayBuffer();
+      if (name.endsWith(".docx")) {
+        const txt = await extractDocxTextClient(buf);
+        if (txt) {
+          $("#cvRawText").value = txt;
+          await runCvSearch({ cvText: txt, fileName: file.name });
+          return;
+        }
+      }
+      // For PDF or complex DOCX: send clean base64 to backend extractor (do not pollute cvText with raw PDF binary)
+      const b64 = arrayBufferToBase64(buf);
+      $("#cvRawText").value = "Extracting readable text from PDF...";
+      await runCvSearch({ cvText: "", fileBase64: b64, fileName: file.name });
+    }
+
+    function renderCvChips() {
+      $("#cvRolesChips").innerHTML = cvState.roles.map((r, i) => `
+        <span class="cv-chip">${escapeHtml(r)} <button type="button" data-cv-remove-role="${i}" title="Remove">×</button></span>
+      `).join("") || '<span class="brand-sub">No specific role detected (matching by skills)</span>';
+      $("#cvSkillsChips").innerHTML = cvState.skills.map((s, i) => `
+        <span class="cv-chip">${escapeHtml(s)} <button type="button" data-cv-remove-skill="${i}" title="Remove">×</button></span>
+      `).join("") || '<span class="brand-sub">No skills detected</span>';
+      $("#cvKnowledgeChips").innerHTML = cvState.knowledge.map((k, i) => `
+        <span class="cv-chip">${escapeHtml(k)} <button type="button" data-cv-remove-knowledge="${i}" title="Remove">×</button></span>
+      `).join("") || '<span class="brand-sub">No domain knowledge tags detected</span>';
+
+      $$("[data-cv-remove-role]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          cvState.roles.splice(Number(btn.dataset.cvRemoveRole), 1);
+          runCvSearch({ roles: cvState.roles, skills: cvState.skills, knowledge: cvState.knowledge, seniority: cvState.seniority, fileName: cvState.name });
+        });
+      });
+      $$("[data-cv-remove-skill]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          cvState.skills.splice(Number(btn.dataset.cvRemoveSkill), 1);
+          runCvSearch({ roles: cvState.roles, skills: cvState.skills, knowledge: cvState.knowledge, seniority: cvState.seniority, fileName: cvState.name });
+        });
+      });
+      $$("[data-cv-remove-knowledge]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          cvState.knowledge.splice(Number(btn.dataset.cvRemoveKnowledge), 1);
+          runCvSearch({ roles: cvState.roles, skills: cvState.skills, knowledge: cvState.knowledge, seniority: cvState.seniority, fileName: cvState.name });
+        });
+      });
+    }
+
+    function renderCvResults() {
+      const grid = $("#cvResultsGrid");
+      const empty = $("#cvEmptyState");
+      const topJobs = cvState.jobs.filter((j) => j.matchScore >= 40).slice(0, 60);
+      if (topJobs.length === 0) {
+        grid.innerHTML = "";
+        empty.classList.remove("hidden");
+        return;
+      }
+      empty.classList.add("hidden");
+      grid.innerHTML = topJobs.map((j) => {
+        const tierClass = j.matchTier === "HIGH" ? "ok" : j.matchTier === "MEDIUM" ? "accent" : "";
+        return `
+          <article class="card job-card">
+            <div>
+              <div class="job-head">
+                <div>
+                  <div class="job-company">${escapeHtml(j.company)} · ${escapeHtml(j.ats)}</div>
+                  <h3 class="job-title">${escapeHtml(j.title)}</h3>
+                </div>
+                <span class="pill ${tierClass}">${j.matchScore}% ${escapeHtml(j.matchTier)}</span>
+              </div>
+              <div class="job-meta">
+                <span class="pill">${escapeHtml(j.workModel)}</span>
+                <span class="pill">${escapeHtml(j.region)}</span>
+                ${(j.matchedSkills || []).slice(0, 4).map((s) => `<span class="pill ok">${escapeHtml(s)}</span>`).join("")}
+              </div>
+              <p class="job-summary">${escapeHtml(j.fitSummary || j.summary || "")}</p>
+            </div>
+            <div class="job-foot">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <a class="link-btn btn-primary" href="${escapeHtml(j.url)}" target="_blank" rel="noopener noreferrer">Apply / View ↗</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderSavedBanner(profile) {
+      const banner = $("#cvSavedBanner");
+      if (!profile || (!profile.skills?.length && !profile.roles?.length)) {
+        banner.classList.add("hidden");
+        return;
+      }
+      const name = profile.name || cvState.name || "Primary CV";
+      const updated = profile.updatedAt ? formatDateTime24(profile.updatedAt) : "Just now";
+      $("#cvSavedName").textContent = name;
+      $("#cvDatasetNameInput").value = name;
+      $("#cvSavedMeta").textContent = `${profile.skills?.length || 0} skills · ${profile.roles?.length || 0} roles · ${profile.seniority || "Senior"} · Saved ${updated}`;
+      banner.classList.remove("hidden");
+    }
+
+    async function runCvSearch(payload) {
+      $("#cvStatusPill").textContent = "Searching jobs...";
+      try {
+        const res = await fetch(apiUrl("/api/cv/search"), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (res.status === 401) {
+          showLoginGate();
+          return;
+        }
+        const data = await res.json();
+        if (!res.ok) {
+          $("#cvStatusPill").textContent = data.error || "Search failed";
+          return;
+        }
+        if (data.extractedText) {
+          $("#cvRawText").value = data.extractedText;
+        }
+        cvState.roles = data.extracted?.roles || [];
+        cvState.skills = data.extracted?.skills || [];
+        cvState.knowledge = data.extracted?.knowledge || [];
+        cvState.seniority = data.extracted?.seniority || "Senior";
+        cvState.jobs = data.jobs || [];
+
+        $("#cvExtractedPanel").classList.remove("hidden");
+        $("#cvSenioritySelect").value = cvState.seniority;
+        $("#cvSearchSummary").textContent = `HIGH: ${data.highCount} · MED: ${data.mediumCount} · Total: ${data.totalCount} (Dataset Saved)`;
+        $("#cvStatusPill").textContent = `Matched ${data.highCount} HIGH / ${data.mediumCount} MED`;
+        renderSavedBanner({
+          name: cvState.name,
+          roles: cvState.roles,
+          skills: cvState.skills,
+          seniority: cvState.seniority,
+          updatedAt: data.savedAt || new Date().toISOString(),
+        });
+        renderCvChips();
+        renderCvResults();
+        // Refresh main Verified Jobs tab so both Hardcoded and CV Match badges appear
+        boot().catch(() => {});
+      } catch {
+        $("#cvStatusPill").textContent = "Network error";
+      }
+    }
+
+    function initCvSection() {
+      const dz = $("#cvDropzone");
+      const input = $("#cvFileInput");
+      dz.addEventListener("click", () => input.click());
+      dz.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          input.click();
+        }
+      });
+      dz.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dz.classList.add("dragover");
+      });
+      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+      dz.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dz.classList.remove("dragover");
+        if (e.dataTransfer?.files?.[0]) handleCvFile(e.dataTransfer.files[0]);
+      });
+      input.addEventListener("change", (e) => {
+        if (e.target.files?.[0]) handleCvFile(e.target.files[0]);
+      });
+      $("#cvRunSearchBtn").addEventListener("click", () => {
+        const text = $("#cvRawText").value.trim();
+        if (!text) return;
+        runCvSearch({ cvText: text });
+      });
+      async function clearSavedCvDataset() {
+        $("#cvRawText").value = "";
+        $("#cvFileInput").value = "";
+        $("#cvDatasetNameInput").value = "";
+        cvState.name = "Primary CV";
+        cvState.roles = [];
+        cvState.skills = [];
+        cvState.knowledge = [];
+        cvState.jobs = [];
+        $("#cvExtractedPanel").classList.add("hidden");
+        $("#cvSavedBanner").classList.add("hidden");
+        $("#cvResultsGrid").innerHTML = "";
+        $("#cvEmptyState").classList.add("hidden");
+        $("#cvStatusPill").textContent = "Clearing CV dataset...";
+        try {
+          await fetch(apiUrl("/api/cv/profile"), { method: "DELETE" });
+        } catch {}
+        $("#cvStatusPill").textContent = "Ready for CV";
+        await boot();
+      }
+
+      $("#cvClearBtn").addEventListener("click", clearSavedCvDataset);
+
+      $("#cvDeleteDatasetBtn").addEventListener("click", () => {
+        $("#confirmModalBody").textContent = `Are you sure you want to delete "${cvState.name}"? This will remove it from your account and clear CV Match scores.`;
+        $("#confirmModal").classList.remove("hidden");
+      });
+      $("#confirmModalCancelBtn").addEventListener("click", () => {
+        $("#confirmModal").classList.add("hidden");
+      });
+      $("#confirmModalCloseBtn").addEventListener("click", () => {
+        $("#confirmModal").classList.add("hidden");
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !$("#confirmModal").classList.contains("hidden")) {
+          $("#confirmModal").classList.add("hidden");
+        }
+      });
+      $("#confirmModal").addEventListener("click", (e) => {
+        if (e.target === $("#confirmModal")) $("#confirmModal").classList.add("hidden");
+      });
+      $("#confirmModalConfirmBtn").addEventListener("click", async () => {
+        const btn = $("#confirmModalConfirmBtn");
+        btn.disabled = true;
+        btn.textContent = "Deleting...";
+        try {
+          await clearSavedCvDataset();
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Delete Dataset";
+          $("#confirmModal").classList.add("hidden");
+        }
+      });
+
+      $("#cvAddSkillBtn").addEventListener("click", () => {
+        const val = $("#cvAddSkillInput").value.trim();
+        if (!val) return;
+        if (!cvState.skills.includes(val)) cvState.skills.push(val);
+        $("#cvAddSkillInput").value = "";
+        runCvSearch({ roles: cvState.roles, skills: cvState.skills, knowledge: cvState.knowledge, seniority: cvState.seniority, fileName: cvState.name });
+      });
+      $("#cvSenioritySelect").addEventListener("change", (e) => {
+        cvState.seniority = e.target.value;
+        runCvSearch({ roles: cvState.roles, skills: cvState.skills, knowledge: cvState.knowledge, seniority: cvState.seniority, fileName: cvState.name });
+      });
+      $("#cvSaveDatasetBtn").addEventListener("click", async () => {
+        const btn = $("#cvSaveDatasetBtn");
+        const customName = ($("#cvDatasetNameInput").value || "").trim() || cvState.name || "Primary CV";
+        cvState.name = customName;
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+        $("#cvStatusPill").textContent = "Saving CV dataset...";
+        try {
+          const res = await fetch(apiUrl("/api/cv/profile"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: customName,
+              roles: cvState.roles,
+              skills: cvState.skills,
+              knowledge: cvState.knowledge,
+              seniority: cvState.seniority,
+              rawText: $("#cvRawText").value,
+            }),
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            $("#cvStatusPill").textContent = data.error || "Save failed";
+            return;
+          }
+          renderSavedBanner({
+            name: customName,
+            roles: cvState.roles,
+            skills: cvState.skills,
+            seniority: cvState.seniority,
+            updatedAt: data.updatedAt || new Date().toISOString(),
+          });
+          const banner = $("#cvSavedBanner");
+          banner.classList.remove("cv-saved-highlight");
+          void banner.offsetWidth;
+          banner.classList.add("cv-saved-highlight");
+          banner.scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(() => banner.classList.remove("cv-saved-highlight"), 1600);
+          $("#cvStatusPill").textContent = `Saved "${customName}"`;
+          btn.textContent = "Saved ✓";
+          setTimeout(() => { btn.textContent = "Save CV Dataset"; }, 1800);
+          await boot();
+        } catch {
+          $("#cvStatusPill").textContent = "Network error while saving";
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    }
+
+    async function loadSavedCvProfile() {
+      try {
+        const res = await fetch(apiUrl("/api/cv/profile"), { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.profile) return;
+        cvState.name = data.profile.name || "Primary CV";
+        cvState.roles = data.profile.roles || [];
+        cvState.skills = data.profile.skills || [];
+        cvState.knowledge = data.profile.knowledge || [];
+        cvState.seniority = data.profile.seniority || "Senior";
+        if (data.profile.rawText) $("#cvRawText").value = data.profile.rawText;
+        if (cvState.skills.length || cvState.roles.length) {
+          $("#cvExtractedPanel").classList.remove("hidden");
+          $("#cvSenioritySelect").value = cvState.seniority;
+          $("#cvStatusPill").textContent = `Loaded Saved Dataset (${cvState.skills.length} skills)`;
+          renderSavedBanner(data.profile);
+          renderCvChips();
+        }
+      } catch {}
+    }
+
+    function showLoginGate() {
+      $("#loginGate").classList.remove("hidden");
+      $("#appTopbar").classList.add("hidden");
+      $("#appMain").classList.add("hidden");
+    }
+
+    function showAppShell(user) {
+      $("#loginGate").classList.add("hidden");
+      $("#appTopbar").classList.remove("hidden");
+      $("#appMain").classList.remove("hidden");
+      if (user?.username) {
+        $("#authUserBadge").textContent = `@${user.username}`;
+      }
+    }
+
+    async function checkAuthAndBoot() {
+      initImohShell();
+      initCvSection();
+
+      $("#loginForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = $("#loginSubmitBtn");
+        const errEl = $("#loginError");
+        errEl.textContent = "";
+        btn.disabled = true;
+        try {
+          const res = await fetch(apiUrl("/api/auth/login"), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              username: $("#loginUsername").value.trim(),
+              password: $("#loginPassword").value,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            errEl.textContent = data.error || "Login failed";
+            return;
+          }
+          $("#loginPassword").value = "";
+          showAppShell(data.user);
+          await loadSavedCvProfile();
+          await boot();
+        } catch {
+          errEl.textContent = "Unable to reach authentication service.";
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $("#logoutBtn").addEventListener("click", async () => {
+        try {
+          await fetch(apiUrl("/api/auth/logout"), { method: "POST" });
+        } catch {}
+        showLoginGate();
+      });
+
+      try {
+        const res = await fetch(apiUrl("/api/auth/me"), { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.authenticated) {
+            showAppShell(data.user);
+            await loadSavedCvProfile();
+            await boot();
+            return;
+          }
+        }
+      } catch {}
+      showLoginGate();
+    }
+
+    checkAuthAndBoot();
   </script>
 </body>
 </html>
